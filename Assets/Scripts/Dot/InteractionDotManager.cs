@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using System.Collections.Generic;
 
 public class InteractionDotManager : MonoBehaviour
@@ -20,8 +21,17 @@ public class InteractionDotManager : MonoBehaviour
     [SerializeField] private float expandedSize = 80f; // Tamanho expandido
     [SerializeField] private float scaleSpeed = 12f;
 
+    [Header("Ícone ao Expandir (Opcional)")]
+    [Tooltip("Sprite exibido quando o jogador entra na área de interação (ex.: tecla E). Se vazio, mantém a bolinha padrão.")]
+    [SerializeField] private Sprite spriteAoExpandir;
+    [Tooltip("Cor do ícone quando expandido (padrão branco para não tingir o sprite de verde).")]
+    [SerializeField] private Color corAoExpandir = Color.white;
+
     private List<Interagivel> allInteractables = new List<Interagivel>();
     private Dictionary<Interagivel, RectTransform> dotInstances = new Dictionary<Interagivel, RectTransform>();
+    private Dictionary<Interagivel, Image> dotImages = new Dictionary<Interagivel, Image>();
+    private Sprite spritePadrao;
+    private Color corPadrao = Color.white;
     private PlayerInteractor playerInteractor;
 
     void Start()
@@ -123,6 +133,18 @@ public class InteractionDotManager : MonoBehaviour
                 targetSize = expandedSize;
             }
 
+            if (dotImages.TryGetValue(interactable, out Image dotImg) && dotImg != null)
+            {
+                bool usarExpandido = estaDentro && spriteAoExpandir != null;
+                Sprite spriteDesejado = usarExpandido ? spriteAoExpandir : spritePadrao;
+                Color corDesejada = usarExpandido ? corAoExpandir : corPadrao;
+
+                if (dotImg.sprite != spriteDesejado)
+                    dotImg.sprite = spriteDesejado;
+                if (dotImg.color != corDesejada)
+                    dotImg.color = corDesejada;
+            }
+
             // Faz a transição suave do tamanho atual para o novo tamanho
             float currentSize = dotTransform.sizeDelta.x;
             float newSize = Mathf.Lerp(currentSize, targetSize, scaleSpeed * Time.deltaTime);
@@ -142,7 +164,16 @@ public class InteractionDotManager : MonoBehaviour
         dotRT.anchorMin = new Vector2(0.5f, 0.5f);
         dotRT.anchorMax = new Vector2(0.5f, 0.5f);
         dotRT.pivot = new Vector2(0.5f, 0.5f); 
-        
+
+        Image dotImg = newDot.GetComponent<Image>();
+        if (dotImg != null)
+        {
+            if (spritePadrao == null) spritePadrao = dotImg.sprite;
+            if (dotImages.Count == 0) corPadrao = dotImg.color;
+            dotImg.preserveAspect = true;
+            dotImages.Add(interactable, dotImg);
+        }
+
         dotInstances.Add(interactable, dotRT);
     }
 

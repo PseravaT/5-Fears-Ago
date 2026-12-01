@@ -1872,7 +1872,7 @@ Transform:
   m_GameObject: {fileID: 254726426}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0.36, y: 1.24, z: 5.01}
+  m_LocalPosition: {x: 0.126, y: 1.24, z: 5.01}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3636,9 +3636,9 @@ MonoBehaviour:
   fotoVermelha: {fileID: 0}
   meshRendererDoQuadro: {fileID: 0}
   indiceDoMaterialNoMesh: 1
-  materialVerde: {fileID: 0}
-  materialLaranja: {fileID: 0}
-  materialVermelho: {fileID: 0}
+  materialVerde: {fileID: 2100000, guid: cef2936f21c5c954798144ae13d9929d, type: 2}
+  materialLaranja: {fileID: 2100000, guid: 106cce45d874a5b4e8ab4d8673160735, type: 2}
+  materialVermelho: {fileID: 2100000, guid: cc703e41a95684240a43022285b10f43, type: 2}
 --- !u!1 &575493557 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8904171825501678981, guid: f73704530087b0f4fb7506f02c1a3fcd, type: 3}
@@ -8382,6 +8382,7 @@ GameObject:
   - component: {fileID: 1046842141}
   - component: {fileID: 1046842140}
   - component: {fileID: 1046842139}
+  - component: {fileID: 1046842144}
   m_Layer: 0
   m_Name: Quadro Corredor
   m_TagString: Untagged
@@ -8550,6 +8551,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1046842137}
   m_Mesh: {fileID: -6851752233551798572, guid: 2ec290e6247013541aa33c9faf62f7c9, type: 3}
+--- !u!114 &1046842144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1046842137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b6a9312e41f5a44bba04904211ce328, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuadroReativoAoDano
+  materialDaFoto: {fileID: 0}
+  fotoVerde: {fileID: 0}
+  fotoLaranja: {fileID: 0}
+  fotoVermelha: {fileID: 0}
+  meshRendererDoQuadro: {fileID: 0}
+  indiceDoMaterialNoMesh: 1
+  materialVerde: {fileID: 2100000, guid: df70670322111694aaabc4c9c09f9574, type: 2}
+  materialLaranja: {fileID: 2100000, guid: 8848c4466ab095b4ebdadc8578960a6b, type: 2}
+  materialVermelho: {fileID: 2100000, guid: bdd4d8ebe47ee6d4284e05e46620139a, type: 2}
 --- !u!1 &1049418816
 GameObject:
   m_ObjectHideFlags: 0
@@ -9691,7 +9713,7 @@ PrefabInstance:
     - target: {fileID: 6294310544314583291, guid: 63214bc00ca3e0e40b71f40251bf2947, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
-      objectReference: {fileID: 2100000, guid: 28a49c50644dbeb4ea455ba4484352bf, type: 2}
+      objectReference: {fileID: 2100000, guid: b8b2d4a821e7473479194e89b9ad1eb8, type: 2}
     - target: {fileID: 7339356831882890532, guid: 63214bc00ca3e0e40b71f40251bf2947, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -9715,7 +9737,36 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6507901977716847365, guid: 63214bc00ca3e0e40b71f40251bf2947, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1265110923}
+    - targetCorrespondingSourceObject: {fileID: 4070767616040691672, guid: 63214bc00ca3e0e40b71f40251bf2947, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1228604925}
   m_SourcePrefab: {fileID: 100100000, guid: 63214bc00ca3e0e40b71f40251bf2947, type: 3}
+--- !u!1 &1228604924 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4070767616040691672, guid: 63214bc00ca3e0e40b71f40251bf2947, type: 3}
+  m_PrefabInstance: {fileID: 1228604923}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1228604925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228604924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b6a9312e41f5a44bba04904211ce328, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuadroReativoAoDano
+  materialDaFoto: {fileID: 0}
+  fotoVerde: {fileID: 0}
+  fotoLaranja: {fileID: 0}
+  fotoVermelha: {fileID: 0}
+  meshRendererDoQuadro: {fileID: 0}
+  indiceDoMaterialNoMesh: 1
+  materialVerde: {fileID: 2100000, guid: b8b2d4a821e7473479194e89b9ad1eb8, type: 2}
+  materialLaranja: {fileID: 2100000, guid: bdd4d8ebe47ee6d4284e05e46620139a, type: 2}
+  materialVermelho: {fileID: 2100000, guid: 6c4a5be6379e1a2489e3b7b040a127ca, type: 2}
 --- !u!1 &1229148296
 GameObject:
   m_ObjectHideFlags: 0
@@ -16406,6 +16457,26 @@ PrefabInstance:
       propertyPath: uiContainer
       value: 
       objectReference: {fileID: 944147095}
+    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
+      propertyPath: expandedSize
+      value: 86
+      objectReference: {fileID: 0}
+    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
+      propertyPath: corAoExpandir.b
+      value: 0.3013083
+      objectReference: {fileID: 0}
+    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
+      propertyPath: corAoExpandir.g
+      value: 0.5754717
+      objectReference: {fileID: 0}
+    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
+      propertyPath: corAoExpandir.r
+      value: 0.3431944
+      objectReference: {fileID: 0}
+    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
+      propertyPath: spriteAoExpandir
+      value: 
+      objectReference: {fileID: 21300000, guid: 4b5943afd8cf3da4da041a3f159d6372, type: 3}
     - target: {fileID: 4120851808144394295, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
       propertyPath: m_LocalPosition.x
       value: -11.50348

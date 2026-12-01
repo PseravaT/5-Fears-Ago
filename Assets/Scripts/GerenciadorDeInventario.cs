@@ -63,9 +63,14 @@ public class GerenciadorDeInventario : MonoBehaviour
     public UnityEvent aoAbrirInventario;
     public UnityEvent aoFecharInventario;
 
+    [Header("Ícone na HUD")]
+    [Tooltip("Nome do objeto do ícone de inventário dentro do Canvas da cena. Só aparece depois de coletar o primeiro item.")]
+    [SerializeField] private string nomeIconeNaHUD = "Inventario";
+
     private const float TamanhoDoModeloNoPreview = 1.1f;
 
     private readonly Dictionary<string, ItemData> bancoDeItens = new Dictionary<string, ItemData>();
+    private GameObject iconeNaHUD;
     private ItemData itemSelecionado;
     private bool aberto;
     private int frameDeAbertura = -1;
@@ -106,6 +111,7 @@ public class GerenciadorDeInventario : MonoBehaviour
 
         EstadoDoJogo.AoMudarInventario += AoMudarInventario;
         SceneManager.sceneLoaded += AoCarregarCena;
+        AtualizarIconeNaHUD();
 
         Debug.Log($"[Inventario] Gerenciador ativo. Aperte {teclaDeAbrir} para abrir.", this);
     }
@@ -325,6 +331,8 @@ public class GerenciadorDeInventario : MonoBehaviour
 
     private void AoMudarInventario()
     {
+        AtualizarIconeNaHUD();
+
         if (!aberto) return;
 
         // se o item selecionado saiu do inventário, limpa os detalhes
@@ -338,6 +346,40 @@ public class GerenciadorDeInventario : MonoBehaviour
     {
         // evita ficar com o inventário aberto (ou o tempo parado) depois de trocar de cena
         if (aberto) Fechar();
+
+        iconeNaHUD = null;
+        AtualizarIconeNaHUD();
+    }
+
+    private void AtualizarIconeNaHUD()
+    {
+        if (iconeNaHUD == null)
+            iconeNaHUD = EncontrarIconeNaHUD();
+
+        if (iconeNaHUD == null) return;
+
+        bool mostrar = EstadoDoJogo.ItensColetados.Count > 0;
+        if (iconeNaHUD.activeSelf != mostrar)
+            iconeNaHUD.SetActive(mostrar);
+    }
+
+    private GameObject EncontrarIconeNaHUD()
+    {
+        if (string.IsNullOrWhiteSpace(nomeIconeNaHUD)) return null;
+
+        string alvo = nomeIconeNaHUD.Trim();
+        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (canvas.gameObject == gameObject) continue;
+
+            foreach (Transform t in canvas.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == alvo && t.GetComponent<GerenciadorDeInventario>() == null)
+                    return t.gameObject;
+            }
+        }
+
+        return null;
     }
 
     private void AtualizarSlots()

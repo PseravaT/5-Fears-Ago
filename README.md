@@ -34,10 +34,12 @@ Se você cresceu com os clássicos de survival horror do PlayStation 1, vai se s
 | | |
 |---|---|
 | 🧩 **Puzzles que contam a história** | Resolver um enigma é também lembrar de algo. O progresso narrativo vem das suas descobertas. |
-| 🕰️ **Atmosfera retrô** | Visual low-poly inspirado no PlayStation 1, com texturas pixeladas, luz de vela e sombras duras. |
+| 🕰️ **Atmosfera retrô** | Visual low-poly inspirado no PlayStation 1, com texturas pixeladas, luz de vela, filtro CRT e sombras duras. |
+| 🔍 **Inspeção 3D e Inventário Tátil** | Cada pista, carta, diário ou objeto pode ser girado, aproximado e lido página por página. |
 | 🧠 **Memórias apagadas** | O que aconteceu há 5 anos é o motor do mistério, e você vai montá-lo aos poucos. |
-| 🚪 **Escape room** | Salas trancadas que se abrem conforme os puzzles caem. |
-| 👁️ **Alguém está olhando** | Não há barra de vida. Erre demais e é a própria casa que vai te avisar, e não de um jeito agradável. |
+| 🚪 **Escape room interligado** | Salas trancadas e passagens ocultas que se revelam conforme os enigmas da casa são superados. |
+| 👁️ **Casa e mente reativas** | Não há barra de vida. Erre demais e a própria casa — dos quadros nas paredes aos pensamentos de Márcio — reage até o limite do Game Over. |
+| 💾 **Progressão persistente** | Sistema de save em 3 slots (*Novo Jogo* e *Continuar*), preservando portas abertas, itens e estado da casa. |
 
 ---
 
@@ -51,8 +53,12 @@ Os controles são **tank controls**, no estilo dos clássicos de survival horror
 | `↓` / `S` | Andar para trás |
 | `←` / `A` | Girar à esquerda |
 | `→` / `D` | Girar à direita |
-| `E` / `Enter` | Interagir · examinar |
-| `Esc` | Pausar |
+| `E` / `Enter` | Interagir · avançar falas · coletar na inspeção |
+| `I` | Abrir / fechar inventário 3D |
+| `Q` | Ler detalhes / alternar foco durante a inspeção |
+| `Mouse` / `Scroll` | Girar e aproximar objetos na inspeção (`R` reseta) |
+| `A` / `D` ou `W` / `S` | Passar páginas ao ler documentos e diários |
+| `Esc` | Sair da inspeção · pausar |
 
 O ciclo de cada cômodo é sempre o mesmo: **explorar → entrar nas salas → desvendar o puzzle → encontrar a chave ou recurso → abrir novos caminhos.**
 
@@ -62,7 +68,7 @@ O ciclo de cada cômodo é sempre o mesmo: **explorar → entrar nas salas → d
 
 ## 🔎 Os puzzles da demo
 
-A demo traz **3 cômodos, cada um com seu quebra-cabeça**, para cerca de **30 a 60 minutos** de jogo. Não vamos estragar nenhuma surpresa aqui. Só uma amostra do que espera por você.
+A demo traz um **ciclo completo do início ao fim** — do prólogo na secretária eletrônica e chegada à residência até os **3 cômodos principais com seus quebra-cabeças**. Não vamos estragar nenhuma surpresa aqui: só uma amostra do que espera por você.
 
 ### 🛏️ O Quarto: *o puzzle dos relógios*
 
@@ -106,28 +112,28 @@ Vale um aviso: nesta sala, o jeito como você enxerga o ambiente não é o mesmo
 
 > O projeto está em desenvolvimento ativo. Esta é a **DEMO**, e a versão completa terá mais cômodos e mais puzzles.
 
-**Pronto (demo) / em produção**
+**Pronto (demo jogável do início ao fim)**
 - [x] Conceito, narrativa, mecânicas e estilo definidos
-- [x] Assets 3D: sala, cozinha e quarto do aluno
-- [x] Corredor e sala de estar com iluminação retrô
-- [x] Walk cycle do protagonista 
-- [x] Cenas jogáveis dos 3 cômodos
-- [x] Puzzles
-- [x] Interação com cenário
-- [x] Inspeção de Itens
-- [x] Som e Música
-- [x] Interface (menu, HUD)
+- [x] Prólogo interativo (secretária eletrônica), cutscene inicial e sequência final
+- [x] Assets 3D: exterior, sala principal, cozinha, escritório, banheiro, quarto e corredor do porão
+- [x] Walk cycle do protagonista com *tank controls* e câmeras fixas
+- [x] Cenas jogáveis dos 3 cômodos principais e progressão interligada
+- [x] Puzzles e sistema de sanidade/dano reativo com Game Over
+- [x] Interação por proximidade com indicadores visuais (Dots)
+- [x] Inventário 3D, inspeção detalhada e leitura multi-página
+- [x] Som, música e ambientação diegética
+- [x] Interface (menu principal, 3 slots de save, pausa, opções e HUD)
 
 **Para a versão completa**
-- Casa completa, com mais cômodos e puzzles
-- Novas animações
-- Alguns segredos escondidos pela casa 👀
+- Casa completa, com o porão explorável, mais cômodos e novos puzzles
+- Novas animações e cutscenes
+- Mais segredos escondidos pela casa 👀
 
 ---
 
 ## 🛠️ Para desenvolvedores
 
-O projeto é feito em **Unity**, com controle de versão via Git.
+O projeto é feito em **Unity** (Unity 6 + URP), com controle de versão via Git.
 
 ```bash
 # 1. Clone o repositório
@@ -157,7 +163,7 @@ git clone https://github.com/PseravaT/5-Fears-Ago.git
 
 <div align="center">
 
-*5 Fears Ago · Quer Que Desenhe Games · Setembro de 2026*
+*5 Fears Ago · Quer Que Desenhe Games · Dezembro de 2026*
 
 **tmj!**
 

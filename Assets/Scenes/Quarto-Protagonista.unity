@@ -2942,6 +2942,26 @@ PrefabInstance:
       propertyPath: uiContainer
       value: 
       objectReference: {fileID: 1529487649}
+    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
+      propertyPath: expandedSize
+      value: 86
+      objectReference: {fileID: 0}
+    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
+      propertyPath: corAoExpandir.b
+      value: 0.36712354
+      objectReference: {fileID: 0}
+    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
+      propertyPath: corAoExpandir.g
+      value: 0.6226415
+      objectReference: {fileID: 0}
+    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
+      propertyPath: corAoExpandir.r
+      value: 0.406161
+      objectReference: {fileID: 0}
+    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
+      propertyPath: spriteAoExpandir
+      value: 
+      objectReference: {fileID: 21300000, guid: 4b5943afd8cf3da4da041a3f159d6372, type: 3}
     - target: {fileID: 4120851808144394295, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
       propertyPath: m_LocalPosition.x
       value: -18.01079
@@ -3665,7 +3685,7 @@ MonoBehaviour:
   trepidacao: 0
   frequenciaTrepidacao: 12
   idUnico: relogio_humano
-  sequencia: 0600000006000000060000000600000006000000
+  sequencia: 060000000800000001000000040000000a000000
   reiniciarAoErrar: 1
   somClick: {fileID: 0}
   somErro: {fileID: 0}
