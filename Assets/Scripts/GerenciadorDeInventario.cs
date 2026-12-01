@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -70,6 +71,8 @@ public class GerenciadorDeInventario : MonoBehaviour
     private const float TamanhoDoModeloNoPreview = 1.1f;
 
     private readonly Dictionary<string, ItemData> bancoDeItens = new Dictionary<string, ItemData>();
+    private readonly List<ItemData> itensAtuais = new List<ItemData>();
+    private readonly List<SlotInventarioUI> slotsAtuais = new List<SlotInventarioUI>();
     private GameObject iconeNaHUD;
     private ItemData itemSelecionado;
     private bool aberto;
@@ -160,6 +163,8 @@ public class GerenciadorDeInventario : MonoBehaviour
 
             if (Keyboard.current[teclaDeInspecionar].wasPressedThisFrame)
                 InspecionarSelecionado();
+            else
+                VerificarNavegacaoWASD();
 
             return;
         }
@@ -389,6 +394,9 @@ public class GerenciadorDeInventario : MonoBehaviour
         foreach (Transform filho in conteudoDosSlots)
             Destroy(filho.gameObject);
 
+        itensAtuais.Clear();
+        slotsAtuais.Clear();
+
         int quantidade = 0;
         ItemData primeiro = null;
 
@@ -402,6 +410,8 @@ public class GerenciadorDeInventario : MonoBehaviour
 
             SlotInventarioUI slot = Instantiate(prefabDoSlot, conteudoDosSlots);
             slot.Configurar(item, Selecionar);
+            itensAtuais.Add(item);
+            slotsAtuais.Add(slot);
             if (primeiro == null) primeiro = item;
             quantidade++;
         }
@@ -411,6 +421,79 @@ public class GerenciadorDeInventario : MonoBehaviour
         // Ao abrir, já mostra o primeiro item
         if (itemSelecionado == null && primeiro != null)
             Selecionar(primeiro);
+        else if (itemSelecionado != null)
+            FocarSlotDoItem(itemSelecionado);
+    }
+
+    private void VerificarNavegacaoWASD()
+    {
+        if (itensAtuais.Count <= 1 || Keyboard.current == null) return;
+
+        int dx = 0;
+        int dy = 0;
+
+        if (Keyboard.current.aKey.wasPressedThisFrame || Keyboard.current.leftArrowKey.wasPressedThisFrame) dx = -1;
+        else if (Keyboard.current.dKey.wasPressedThisFrame || Keyboard.current.rightArrowKey.wasPressedThisFrame) dx = 1;
+        else if (Keyboard.current.wKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame) dy = -1;
+        else if (Keyboard.current.sKey.wasPressedThisFrame || Keyboard.current.downArrowKey.wasPressedThisFrame) dy = 1;
+
+        if (dx == 0 && dy == 0) return;
+
+        int atual = itemSelecionado != null ? itensAtuais.IndexOf(itemSelecionado) : -1;
+        if (atual < 0)
+        {
+            Selecionar(itensAtuais[0]);
+            return;
+        }
+
+        int colunas = ObterNumeroDeColunas();
+        int delta = dx != 0 ? dx : dy * colunas;
+        int proximo = atual + delta;
+
+        if (dx != 0)
+        {
+            proximo = (proximo + itensAtuais.Count) % itensAtuais.Count;
+        }
+        else if (proximo < 0 || proximo >= itensAtuais.Count)
+        {
+            return;
+        }
+
+        Selecionar(itensAtuais[proximo]);
+    }
+
+    private int ObterNumeroDeColunas()
+    {
+        if (conteudoDosSlots == null) return 1;
+
+        if (conteudoDosSlots.TryGetComponent<GridLayoutGroup>(out var grid))
+        {
+            if (grid.constraint == GridLayoutGroup.Constraint.FixedColumnCount && grid.constraintCount > 0)
+                return grid.constraintCount;
+
+            if (conteudoDosSlots is RectTransform rt)
+            {
+                float larguraUtil = rt.rect.width - grid.padding.left - grid.padding.right;
+                float passo = grid.cellSize.x + grid.spacing.x;
+                if (passo > 0.01f && larguraUtil > 0.01f)
+                    return Mathf.Max(1, Mathf.FloorToInt((larguraUtil + grid.spacing.x) / passo));
+            }
+        }
+
+        if (conteudoDosSlots.GetComponent<HorizontalLayoutGroup>() != null)
+            return Mathf.Max(1, itensAtuais.Count);
+
+        return 1;
+    }
+
+    private void FocarSlotDoItem(ItemData item)
+    {
+        int indice = itensAtuais.IndexOf(item);
+        if (indice < 0 || indice >= slotsAtuais.Count) return;
+
+        SlotInventarioUI slot = slotsAtuais[indice];
+        if (slot != null && slot.Botao != null && EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(slot.Botao.gameObject);
     }
 
     private void Selecionar(ItemData item)
@@ -422,6 +505,7 @@ public class GerenciadorDeInventario : MonoBehaviour
         if (textoDescricaoDetalhe != null) textoDescricaoDetalhe.text = item.descricaoCurta;
         if (botaoInspecionar != null) botaoInspecionar.gameObject.SetActive(item.modelo3D != null);
 
+        FocarSlotDoItem(item);
         MostrarPreview(item);
     }
 
@@ -566,4 +650,58 @@ public class GerenciadorDeInventario : MonoBehaviour
         foreach (Rigidbody rb in modelo.GetComponentsInChildren<Rigidbody>(true)) DestroyImmediate(rb);
         foreach (AudioSource a in modelo.GetComponentsInChildren<AudioSource>(true)) DestroyImmediate(a);
     }
+
+    // ---------- DEBUG (TESTES) ----------
+
+    [ContextMenu("Debug: Adicionar Todos os Itens")]
+    public void DebugAdicionarTodosOsItens()
+    {
+        if (bancoDeItens.Count == 0) CarregarBancoDeItens();
+
+        foreach (ItemData item in bancoDeItens.Values)
+            Adicionar(item);
+
+        Debug.Log($"[Inventario Debug] {bancoDeItens.Count} itens garantidos no inventário.", this);
+    }
+
+    [ContextMenu("Debug: Limpar Inventário")]
+    public void DebugLimparInventario()
+    {
+        List<string> ids = new List<string>(EstadoDoJogo.ItensColetados);
+        foreach (string id in ids)
+            EstadoDoJogo.RemoverItem(id);
+
+        LimparDetalhes();
+        AtualizarSlots();
+        Debug.Log("[Inventario Debug] Inventário limpo.", this);
+    }
+
+#if UNITY_EDITOR
+    [UnityEditor.MenuItem("Tools/Inventario/Debug: Adicionar Todos os Itens")]
+    private static void MenuDebugAdicionarTodos()
+    {
+        if (Instancia != null)
+        {
+            Instancia.DebugAdicionarTodosOsItens();
+            return;
+        }
+
+        foreach (ItemData item in Resources.LoadAll<ItemData>("Itens"))
+            EstadoDoJogo.AdicionarItem(item.Id);
+    }
+
+    [UnityEditor.MenuItem("Tools/Inventario/Debug: Limpar Inventário")]
+    private static void MenuDebugLimpar()
+    {
+        if (Instancia != null)
+        {
+            Instancia.DebugLimparInventario();
+            return;
+        }
+
+        List<string> ids = new List<string>(EstadoDoJogo.ItensColetados);
+        foreach (string id in ids)
+            EstadoDoJogo.RemoverItem(id);
+    }
+#endif
 }

@@ -9,6 +9,8 @@ public class SlotInventarioUI : MonoBehaviour
     [SerializeField] private Image icone;
     [SerializeField] private TMPro.TextMeshProUGUI textoNome;
 
+    public Button Botao => botao;
+
     public void Configurar(ItemData item, Action<ItemData> aoClicar)
     {
         if (icone != null)
