@@ -4128,6 +4128,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!224 &680426567 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7963569326571914922, guid: f73704530087b0f4fb7506f02c1a3fcd, type: 3}
+  m_PrefabInstance: {fileID: 1803932574}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &687284197
 GameObject:
   m_ObjectHideFlags: 0
@@ -10842,7 +10847,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3420d9a3bae97174caa10235d4153f41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ControleDePorta
-  estaTrancada: 1
+  estaTrancada: 0
   textoInteracao: 
   textoQuandoDestrancada: 
   nomeDaProximaSala: Quarto-Protagonista
@@ -14162,6 +14167,9 @@ PrefabInstance:
     - {fileID: 291084843649612480, guid: f73704530087b0f4fb7506f02c1a3fcd, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 7963569326571914922, guid: f73704530087b0f4fb7506f02c1a3fcd, type: 3}
+      insertIndex: 1
+      addedObject: {fileID: 1941507503}
     - targetCorrespondingSourceObject: {fileID: 5916196034492009243, guid: f73704530087b0f4fb7506f02c1a3fcd, type: 3}
       insertIndex: -1
       addedObject: {fileID: 823052403405958328}
@@ -14558,6 +14566,81 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!1 &1941507502
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1941507503}
+  - component: {fileID: 1941507505}
+  - component: {fileID: 1941507504}
+  m_Layer: 5
+  m_Name: Inventario
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1941507503
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941507502}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.44346198, y: 0.44346198, z: 0.44346198}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 680426567}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -39.999947, y: -39.99997}
+  m_SizeDelta: {x: 150, y: 150}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1941507504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941507502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 5843ad01b5a05cc48b44e640fde8da72, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1941507505
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941507502}
+  m_CullTransparentMesh: 1
 --- !u!1 &1944180844 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2596957926113402938, guid: 2ec290e6247013541aa33c9faf62f7c9, type: 3}
@@ -16019,6 +16102,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4297711333228524902, guid: bd4ddf25f9239af469617eb3cf792c85, type: 3}
+      propertyPath: enableDebugKeys
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4297711333228524902, guid: bd4ddf25f9239af469617eb3cf792c85, type: 3}
       propertyPath: stages.Array.data[0].musicClip
       value: 

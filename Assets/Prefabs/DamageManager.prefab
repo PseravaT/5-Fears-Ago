@@ -156,7 +156,7 @@ MonoBehaviour:
   onGameOver:
     m_PersistentCalls:
       m_Calls: []
-  enableDebugKeys: 1
+  enableDebugKeys: 0
 --- !u!82 &2545499691583994637
 AudioSource:
   m_ObjectHideFlags: 0
