@@ -16,10 +16,10 @@ MonoBehaviour:
   nomeDoItem: Relogio-Foto-Magal
   icone: {fileID: 21300000, guid: dee745610072e144b9c610c14cba0583, type: 3}
   descricaoCurta: "Um rel\xF3gio com uma carta ..."
-  modelo3D: {fileID: 3148955172299530292, guid: 3383c3a9cc82c1941a4b0e4f1a9a6cd5, type: 3}
+  modelo3D: {fileID: 4437243186125395507, guid: 3383c3a9cc82c1941a4b0e4f1a9a6cd5, type: 3}
   rotacaoInicialGraus: {x: 0, y: -90, z: 0}
-  posicaoInicialInspecao: {x: 0, y: 0, z: 0}
-  escalaInspecao: {x: 1, y: 1, z: 1}
+  posicaoInicialInspecao: {x: 0, y: -0.3, z: 0}
+  escalaInspecao: {x: 2, y: 2, z: 2}
   usarRotacaoPropriaNaInspecao: 0
   rotacaoNaInspecaoGraus: {x: 0, y: 0, z: 0}
   textoDetalhado: "H\xE1 algo escrito na parte de tr\xE1s:\n\"Nunca esquecer. 07/07.\"|
