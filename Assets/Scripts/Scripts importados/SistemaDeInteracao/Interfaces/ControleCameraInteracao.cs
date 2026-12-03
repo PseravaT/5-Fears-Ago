@@ -13,6 +13,19 @@ public class ControleCameraInteracao : MonoBehaviour
     [Header("O que acontece ao SAIR?")]
     public UnityEvent aoSairDaVisao;
 
+    private static int visoesAtivas = 0;
+    private static int ultimoFrameFechado = -1;
+
+    /// <summary>true enquanto alguma câmera de interação estiver aberta ou acabou de fechar neste frame.</summary>
+    public static bool BloqueiaPausa => visoesAtivas > 0 || ultimoFrameFechado == Time.frameCount;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetarEstaticos()
+    {
+        visoesAtivas = 0;
+        ultimoFrameFechado = -1;
+    }
+
     private bool estaInteragindo = false;
 
     public void EntrarNaVisao()
@@ -23,6 +36,7 @@ public class ControleCameraInteracao : MonoBehaviour
         if (puzzle != null && puzzle.JaConcluido) return;
 
         estaInteragindo = true;
+        visoesAtivas++;
 
         if (cameraDesteObjeto != null)
             cameraDesteObjeto.SetActive(true);
@@ -59,6 +73,8 @@ public class ControleCameraInteracao : MonoBehaviour
         if (!estaInteragindo) return;
 
         estaInteragindo = false;
+        if (visoesAtivas > 0) visoesAtivas--;
+        ultimoFrameFechado = Time.frameCount;
 
         // Se tinha um puzzle esperando o diálogo ou aberto neste objeto, cancela/fecha junto com a saída
         if (TryGetComponent<PuzzleIngredientes>(out var puzzle))
@@ -90,7 +106,11 @@ public class ControleCameraInteracao : MonoBehaviour
 
     void OnDisable()
     {
-        estaInteragindo = false;
+        if (estaInteragindo)
+        {
+            estaInteragindo = false;
+            if (visoesAtivas > 0) visoesAtivas--;
+        }
 
         if (GerenciadorDeDialogo.Instancia != null)
         {

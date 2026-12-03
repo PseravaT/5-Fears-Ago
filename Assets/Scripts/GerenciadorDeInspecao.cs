@@ -23,8 +23,6 @@ public class GerenciadorDeInspecao : MonoBehaviour
     public TMPro.TextMeshProUGUI textoBotaoQ;
     [Tooltip("Texto onde aparece 'Página 1 de X'. Crie um TextMeshPro dentro do painelTextoDetalhado e arraste aqui.")]
     public TMPro.TextMeshProUGUI textoContadorPaginas;
-    [Tooltip("Se marcado, esconde o contador quando o texto tiver apenas 1 página.")]
-    [SerializeField] private bool ocultarContadorSePaginaUnica = true;
 
     [Header("Textos da tecla Q")]
     [SerializeField] private string textoLerDetalhes = "pressione Q para ler detalhes";

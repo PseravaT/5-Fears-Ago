@@ -103,7 +103,7 @@ public class MenuDePausa : MonoBehaviour
     /// <summary>A UI só responde se a cena tiver um EventSystem. Se faltar, cria um com o módulo do Input System.</summary>
     private static void GarantirEventSystem()
     {
-        if (FindFirstObjectByType<EventSystem>(FindObjectsInactive.Include) != null) return;
+        if (FindAnyObjectByType<EventSystem>(FindObjectsInactive.Include) != null) return;
 
         var go = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         Debug.Log("[MenuDePausa] A cena não tinha EventSystem; criei um automaticamente.", go);
@@ -117,6 +117,12 @@ public class MenuDePausa : MonoBehaviour
     {
         GerenciadorDeInspecao inspecao = GerenciadorDeInspecao.Instancia;
         if (inspecao != null && (inspecao.EstaInspecionando || inspecao.FechouNesteFrame)) return true;
+
+        if (PuzzleIngredientes.Instancia != null &&
+            (PuzzleIngredientes.Instancia.EstaAtivo || PuzzleIngredientes.Instancia.FechouNesteFrame))
+            return true;
+
+        if (ControleCameraInteracao.BloqueiaPausa) return true;
 
         // Inventário aberto: o Esc não faz nada, só o I fecha
         return GerenciadorDeInventario.InventarioAberto;

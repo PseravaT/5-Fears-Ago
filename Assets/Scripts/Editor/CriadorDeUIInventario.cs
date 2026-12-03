@@ -143,7 +143,7 @@ public static class CriadorDeUIInventario
 
     private static GerenciadorDeInventario ObterOuCriarGerenciador()
     {
-        var existente = Object.FindFirstObjectByType<GerenciadorDeInventario>(FindObjectsInactive.Include);
+        var existente = Object.FindAnyObjectByType<GerenciadorDeInventario>(FindObjectsInactive.Include);
 
         if (existente != null)
         {
@@ -319,7 +319,7 @@ public static class CriadorDeUIInventario
     /// <summary>Usa a mesma fonte do texto "pressione Q..." do sistema de inspeção, se ele existir na cena.</summary>
     private static TMP_FontAsset ProcurarFonteDoJogo()
     {
-        var inspecao = Object.FindFirstObjectByType<GerenciadorDeInspecao>(FindObjectsInactive.Include);
+        var inspecao = Object.FindAnyObjectByType<GerenciadorDeInspecao>(FindObjectsInactive.Include);
         if (inspecao != null && inspecao.textoBotaoQ != null)
             return inspecao.textoBotaoQ.font;
 

@@ -38,7 +38,7 @@ public static partial class CriadorDoPainelDeOpcoes
     private static void Criar()
     {
         // "global::" porque o Editor também tem uma classe UnityEditor.Menu
-        var menu = Object.FindFirstObjectByType<global::Menu>(FindObjectsInactive.Include);
+        var menu = Object.FindAnyObjectByType<global::Menu>(FindObjectsInactive.Include);
         if (menu == null)
         {
             Aviso("Não achei o componente Menu na cena. Abra a cena do menu e tente de novo.");
@@ -210,7 +210,7 @@ public static partial class CriadorDoPainelDeOpcoes
         Ancorar(valor.rectTransform, 0.14f, 0f, 0.86f, 1f);
         valor.alignment = TextAlignmentOptions.Center;
         valor.color = corValor;
-        valor.enableWordWrapping = false;
+        valor.textWrappingMode = TextWrappingModes.NoWrap;
         IgnorarLayout(valor.gameObject);
 
         var so = new SerializedObject(seletor);
@@ -327,7 +327,7 @@ public static partial class CriadorDoPainelDeOpcoes
             Ancorar(rotulo.rectTransform, 0f, 0f, FimDoRotulo, 1f);
             rotulo.rectTransform.offsetMin = new Vector2(altura * 0.9f, 0f); // deixa espaço para a seta
             rotulo.alignment = TextAlignmentOptions.MidlineLeft;
-            rotulo.enableWordWrapping = false;
+            rotulo.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         if (seta != null && seta.rectTransform != Rect(linha))

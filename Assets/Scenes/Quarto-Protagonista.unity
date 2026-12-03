@@ -354,7 +354,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a05eda8a6fd12fb41a789d241083667f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interagivel
-  displayName: interaja
+  displayName: Confirmar
   isEnabled: 1
   onInteract:
     m_PersistentCalls:
@@ -1195,7 +1195,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a05eda8a6fd12fb41a789d241083667f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interagivel
-  displayName: interaja
+  displayName: Girar para Direita
   isEnabled: 1
   onInteract:
     m_PersistentCalls:
@@ -2292,7 +2292,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a05eda8a6fd12fb41a789d241083667f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interagivel
-  displayName: interaja
+  displayName: "Di\xE1rio"
   isEnabled: 1
   onInteract:
     m_PersistentCalls:
@@ -3044,33 +3044,9 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 312316731}
     - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
       propertyPath: uiContainer
       value: 
       objectReference: {fileID: 1529487649}
-    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
-      propertyPath: expandedSize
-      value: 86
-      objectReference: {fileID: 0}
-    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
-      propertyPath: corAoExpandir.b
-      value: 0.36712354
-      objectReference: {fileID: 0}
-    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
-      propertyPath: corAoExpandir.g
-      value: 0.6226415
-      objectReference: {fileID: 0}
-    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
-      propertyPath: corAoExpandir.r
-      value: 0.406161
-      objectReference: {fileID: 0}
-    - target: {fileID: 1160073998060383025, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
-      propertyPath: spriteAoExpandir
-      value: 
-      objectReference: {fileID: 21300000, guid: 4b5943afd8cf3da4da041a3f159d6372, type: 3}
     - target: {fileID: 4120851808144394295, guid: 864a8421c42bfc04e81710e831222c97, type: 3}
       propertyPath: m_LocalPosition.x
       value: -18.01079
@@ -3244,7 +3220,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a05eda8a6fd12fb41a789d241083667f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interagivel
-  displayName: interaja
+  displayName: Sair
   isEnabled: 1
   onInteract:
     m_PersistentCalls:
@@ -4451,7 +4427,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a05eda8a6fd12fb41a789d241083667f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interagivel
-  displayName: interaja
+  displayName: "Rel\xF3gio"
   isEnabled: 1
   onInteract:
     m_PersistentCalls:
@@ -4565,7 +4541,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a05eda8a6fd12fb41a789d241083667f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interagivel
-  displayName: interaja
+  displayName: Girar para Esquerda
   isEnabled: 1
   onInteract:
     m_PersistentCalls:

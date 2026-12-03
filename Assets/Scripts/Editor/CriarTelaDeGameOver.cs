@@ -52,7 +52,7 @@ public static class CriarTelaDeGameOver
             return;
         }
 
-        if (Object.FindFirstObjectByType<TelaDeGameOver>(FindObjectsInactive.Include) != null)
+        if (Object.FindAnyObjectByType<TelaDeGameOver>(FindObjectsInactive.Include) != null)
         {
             bool continuar = EditorUtility.DisplayDialog(
                 "Tela de Game Over",
@@ -268,10 +268,10 @@ public static class CriarTelaDeGameOver
         Navigation navMenu = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = botaoTentar };
         botaoMenu.navigation = navMenu;
 
-        return area;
-
         // Quando a tela de game over aparece, o save do slot ativo é apagado
         area.AddComponent<ApagarSaveAoMorrer>();
+
+        return area;
     }
 
     /// <summary>Um item igual ao "Item_Continuar" do menu de pausa: borda, sombra, texto com espaçamento entre letras, seta e o MenuItemHUD.</summary>

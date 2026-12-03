@@ -57,7 +57,7 @@ public class SomPorDistancia : MonoBehaviour
     {
         if (jogador == null)
         {
-            PlayerInteractor p = FindFirstObjectByType<PlayerInteractor>();
+            PlayerInteractor p = FindAnyObjectByType<PlayerInteractor>();
             if (p != null) jogador = p.transform;
         }
 

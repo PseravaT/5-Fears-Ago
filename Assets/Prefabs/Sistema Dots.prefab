@@ -50,7 +50,19 @@ MonoBehaviour:
   showDotRadius: 4
   expandDotRadius: 1.5
   normalSize: 20
-  expandedSize: 33
+  expandedSize: 86
   scaleSpeed: 8
-  spriteAoExpandir: {fileID: 0}
-  corAoExpandir: {r: 1, g: 1, b: 1, a: 1}
+  spriteAoExpandir: {fileID: 21300000, guid: 4b5943afd8cf3da4da041a3f159d6372, type: 3}
+  corAoExpandir: {r: 0.3431944, g: 0.5754717, b: 0.3013083, a: 1}
+  mostrarNomeDoItem: 1
+  mostrarNomeApenasQuandoPerto: 1
+  ocultarSeDisplayNamePadrao: 1
+  deslocamentoNomeY: -19
+  tamanhoFonteNome: 22.4
+  fonteDoNome: {fileID: 0}
+  corDoNome: {r: 0.6944642, g: 0.9622642, b: 0.7023407, a: 1}
+  adicionarContornoESombra: 1
+  espessuraContorno: 0.3
+  corContorno: {r: 0, g: 0, b: 0, a: 1}
+  deslocamentoSombra: {x: 1, y: -1}
+  corSombra: {r: 0, g: 0, b: 0, a: 0.9}

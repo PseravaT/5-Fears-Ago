@@ -20,7 +20,7 @@ public static partial class CriadorDoPainelDeOpcoes
     private static void CriarSlots()
     {
         // "global::" porque o Editor também tem uma classe UnityEditor.Menu
-        var menu = Object.FindFirstObjectByType<global::Menu>(FindObjectsInactive.Include);
+        var menu = Object.FindAnyObjectByType<global::Menu>(FindObjectsInactive.Include);
         if (menu == null)
         {
             Aviso("Não achei o componente Menu na cena. Abra a cena do menu e tente de novo.");
@@ -162,7 +162,7 @@ public static partial class CriadorDoPainelDeOpcoes
             rotulo.fontSizeMin = tamanho * 0.5f;
 
             rotulo.text = texto;
-            rotulo.enableWordWrapping = false;
+            rotulo.textWrappingMode = TextWrappingModes.NoWrap;
             rotulo.alignment = TextAlignmentOptions.Center;
 
             if (rotulo.rectTransform != rect)

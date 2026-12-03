@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 using System.Collections.Generic;
 
 public class InteractionDotManager : MonoBehaviour
@@ -27,9 +28,31 @@ public class InteractionDotManager : MonoBehaviour
     [Tooltip("Cor do ícone quando expandido (padrão branco para não tingir o sprite de verde).")]
     [SerializeField] private Color corAoExpandir = Color.white;
 
+    [Header("Nome do Item acima do Dot")]
+    [Tooltip("Exibe o 'Display Name' configurado no componente Interagivel acima do dot.")]
+    [SerializeField] private bool mostrarNomeDoItem = true;
+    [Tooltip("Se marcado, o nome só aparece quando o jogador entra na área de interação (dot expandido).")]
+    [SerializeField] private bool mostrarNomeApenasQuandoPerto = true;
+    [Tooltip("Se marcado, oculta o texto quando o Display Name ainda estiver no padrão 'interaja' ou vazio.")]
+    [SerializeField] private bool ocultarSeDisplayNamePadrao = true;
+    [Tooltip("Distância em pixels acima da borda superior do dot.")]
+    [SerializeField] private float deslocamentoNomeY = 12f;
+    [SerializeField] private float tamanhoFonteNome = 16f;
+    [SerializeField] private TMP_FontAsset fonteDoNome;
+    [SerializeField] private Color corDoNome = Color.white;
+
+    [Header("Contorno e Sombra do Nome (Leitura)")]
+    [SerializeField] private bool adicionarContornoESombra = true;
+    [SerializeField, Range(0f, 0.5f)] private float espessuraContorno = 0.25f;
+    [SerializeField] private Color corContorno = Color.black;
+    [SerializeField] private Vector2 deslocamentoSombra = new Vector2(1f, -1f);
+    [SerializeField] private Color corSombra = new Color(0f, 0f, 0f, 0.9f);
+
     private List<Interagivel> allInteractables = new List<Interagivel>();
     private Dictionary<Interagivel, RectTransform> dotInstances = new Dictionary<Interagivel, RectTransform>();
     private Dictionary<Interagivel, Image> dotImages = new Dictionary<Interagivel, Image>();
+    private Dictionary<Interagivel, TextMeshProUGUI> dotLabels = new Dictionary<Interagivel, TextMeshProUGUI>();
+    private Material materialDoNome;
     private Sprite spritePadrao;
     private Color corPadrao = Color.white;
     private PlayerInteractor playerInteractor;
@@ -149,6 +172,29 @@ public class InteractionDotManager : MonoBehaviour
             float currentSize = dotTransform.sizeDelta.x;
             float newSize = Mathf.Lerp(currentSize, targetSize, scaleSpeed * Time.deltaTime);
             dotTransform.sizeDelta = new Vector2(newSize, newSize);
+
+            AtualizarNomeDoItem(interactable, estaDentro, newSize);
+        }
+    }
+
+    private void AtualizarNomeDoItem(Interagivel interactable, bool estaDentro, float tamanhoDot)
+    {
+        if (!dotLabels.TryGetValue(interactable, out TextMeshProUGUI label) || label == null) return;
+
+        string nome = interactable.DisplayName;
+        bool nomeValido = !string.IsNullOrWhiteSpace(nome) &&
+                          (!ocultarSeDisplayNamePadrao || !string.Equals(nome.Trim(), "interaja", System.StringComparison.OrdinalIgnoreCase));
+
+        bool mostrar = mostrarNomeDoItem && nomeValido && (!mostrarNomeApenasQuandoPerto || estaDentro);
+        if (label.gameObject.activeSelf != mostrar)
+            label.gameObject.SetActive(mostrar);
+
+        if (mostrar)
+        {
+            if (label.text != nome)
+                label.text = nome;
+
+            label.rectTransform.anchoredPosition = new Vector2(0f, (tamanhoDot * 0.5f) + deslocamentoNomeY);
         }
     }
 
@@ -175,6 +221,61 @@ public class InteractionDotManager : MonoBehaviour
         }
 
         dotInstances.Add(interactable, dotRT);
+
+        TextMeshProUGUI label = newDot.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (label == null)
+        {
+            GameObject goLabel = new GameObject("NomeItem", typeof(RectTransform), typeof(TextMeshProUGUI));
+            goLabel.transform.SetParent(dotRT, false);
+            label = goLabel.GetComponent<TextMeshProUGUI>();
+            label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.raycastTarget = false;
+            label.fontSize = tamanhoFonteNome;
+            label.color = corDoNome;
+            if (fonteDoNome != null) label.font = fonteDoNome;
+
+            RectTransform lrt = label.rectTransform;
+            lrt.anchorMin = new Vector2(0.5f, 0.5f);
+            lrt.anchorMax = new Vector2(0.5f, 0.5f);
+            lrt.pivot = new Vector2(0.5f, 0f);
+            lrt.sizeDelta = new Vector2(220f, 30f);
+        }
+
+        label.gameObject.SetActive(false);
+        AplicarEstiloNoNome(label);
+        dotLabels.Add(interactable, label);
+    }
+
+    private void AplicarEstiloNoNome(TextMeshProUGUI label)
+    {
+        if (!adicionarContornoESombra || label == null || label.fontSharedMaterial == null) return;
+
+        if (materialDoNome == null)
+        {
+            materialDoNome = new Material(label.fontSharedMaterial);
+            materialDoNome.EnableKeyword("OUTLINE_ON");
+            materialDoNome.SetFloat(ShaderUtilities.ID_OutlineWidth, espessuraContorno);
+            materialDoNome.SetColor(ShaderUtilities.ID_OutlineColor, corContorno);
+
+            materialDoNome.EnableKeyword("UNDERLAY_ON");
+            materialDoNome.SetColor(ShaderUtilities.ID_UnderlayColor, corSombra);
+            materialDoNome.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, deslocamentoSombra.x);
+            materialDoNome.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, deslocamentoSombra.y);
+            materialDoNome.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.25f);
+            materialDoNome.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.1f);
+        }
+
+        label.fontSharedMaterial = materialDoNome;
+    }
+
+    void OnDestroy()
+    {
+        if (materialDoNome != null)
+        {
+            Destroy(materialDoNome);
+            materialDoNome = null;
+        }
     }
 
     private static bool JogadorMorreu()

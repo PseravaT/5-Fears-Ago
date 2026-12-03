@@ -67,6 +67,8 @@ public class GerenciadorDeInventario : MonoBehaviour
     [Header("Ícone na HUD")]
     [Tooltip("Nome do objeto do ícone de inventário dentro do Canvas da cena. Só aparece depois de coletar o primeiro item.")]
     [SerializeField] private string nomeIconeNaHUD = "Inventario";
+    [Tooltip("Se marcado, o inventário só pode ser aberto com a tecla I depois que o jogador pegar o primeiro item.")]
+    [SerializeField] private bool exigirPrimeiroItemParaAbrir = true;
 
     private const float TamanhoDoModeloNoPreview = 1.1f;
 
@@ -316,6 +318,7 @@ public class GerenciadorDeInventario : MonoBehaviour
 
     private bool PodeAbrir()
     {
+        if (exigirPrimeiroItemParaAbrir && EstadoDoJogo.ItensColetados.Count == 0) return false;
         if (MenuDePausa.Pausado) return false;
         if (GerenciadorDeInspecao.Instancia != null && GerenciadorDeInspecao.Instancia.EstaInspecionando) return false;
         if (GerenciadorDeDialogo.Instancia != null && GerenciadorDeDialogo.Instancia.DialogoEstaAtivo) return false;
@@ -373,7 +376,7 @@ public class GerenciadorDeInventario : MonoBehaviour
         if (string.IsNullOrWhiteSpace(nomeIconeNaHUD)) return null;
 
         string alvo = nomeIconeNaHUD.Trim();
-        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include))
         {
             if (canvas.gameObject == gameObject) continue;
 

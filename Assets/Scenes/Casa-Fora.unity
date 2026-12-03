@@ -11568,7 +11568,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a05eda8a6fd12fb41a789d241083667f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interagivel
-  displayName: interaja
+  displayName: Entrar na Casa
   isEnabled: 1
   onInteract:
     m_PersistentCalls:

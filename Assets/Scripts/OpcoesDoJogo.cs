@@ -65,7 +65,7 @@ public class OpcoesDoJogo : MonoBehaviour
     /// <summary>Faz todos os AudioSources da cena respeitarem o volume geral.</summary>
     private static void ObedecerVolumeGeral()
     {
-        foreach (AudioSource fonte in FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (AudioSource fonte in FindObjectsByType<AudioSource>(FindObjectsInactive.Include))
         {
             if (fonte.ignoreListenerVolume)
                 fonte.ignoreListenerVolume = false;

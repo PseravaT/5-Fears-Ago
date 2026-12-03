@@ -32,6 +32,10 @@ public class PuzzleIngredientes : MonoBehaviour
     [Header("Painel Principal do Puzzle")]
     [SerializeField] private GameObject painelPuzzle;
     [SerializeField] private TextMeshProUGUI textoInstrucao;
+    [Tooltip("Opcional: ícone/objeto de UI 'ESC para sair' exibido enquanto o puzzle está ativo.")]
+    [SerializeField] private GameObject dicaEscParaSair;
+    [Tooltip("Opcional: ícone/objeto de UI de seleção exibido enquanto o puzzle está ativo.")]
+    [SerializeField] private GameObject dicaSelecao;
 
     [Header("Potes ao redor do caldeirão")]
     [Tooltip("Coloque na ordem em que o marcador deve passar (A/D percorre a lista em círculo).")]
@@ -135,6 +139,12 @@ public class PuzzleIngredientes : MonoBehaviour
         if (painelPuzzle != null)
             painelPuzzle.SetActive(false);
 
+        if (dicaEscParaSair != null)
+            dicaEscParaSair.SetActive(false);
+
+        if (dicaSelecao != null)
+            dicaSelecao.SetActive(false);
+
         if (marcador != null)
             marcador.gameObject.SetActive(false);
 
@@ -212,6 +222,12 @@ public class PuzzleIngredientes : MonoBehaviour
 
         if (painelPuzzle != null)
             painelPuzzle.SetActive(true);
+
+        if (dicaEscParaSair != null)
+            dicaEscParaSair.SetActive(true);
+
+        if (dicaSelecao != null)
+            dicaSelecao.SetActive(true);
 
         puzzleAtivo = true;
         concluindo = false;
@@ -349,6 +365,12 @@ public class PuzzleIngredientes : MonoBehaviour
 
         if (painelPuzzle != null)
             painelPuzzle.SetActive(false);
+
+        if (dicaEscParaSair != null)
+            dicaEscParaSair.SetActive(false);
+
+        if (dicaSelecao != null)
+            dicaSelecao.SetActive(false);
 
         if (marcador != null)
             marcador.gameObject.SetActive(false);

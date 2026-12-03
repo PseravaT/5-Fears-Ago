@@ -56,7 +56,7 @@ public static class CriadorDoMenuDePausa
     private static void Criar()
     {
         // "global::" porque o Editor também tem uma classe UnityEditor.Menu
-        var menu = Object.FindFirstObjectByType<global::Menu>(FindObjectsInactive.Include);
+        var menu = Object.FindAnyObjectByType<global::Menu>(FindObjectsInactive.Include);
         if (menu == null)
         {
             Aviso("Abra a cena do Menu e rode de novo: o menu de pausa copia o estilo (fonte, cores, moldura e botões) do menu principal.");
@@ -529,7 +529,7 @@ public static class CriadorDoMenuDePausa
         if (e.rotulo != null) EditorUtility.CopySerialized(e.rotulo, padrao);
         padrao.text = ">";
         padrao.alignment = TextAlignmentOptions.Center;
-        padrao.enableWordWrapping = false;
+        padrao.textWrappingMode = TextWrappingModes.NoWrap;
         padrao.raycastTarget = false;
         return padrao;
     }
@@ -602,7 +602,7 @@ public static class CriadorDoMenuDePausa
         texto.enableAutoSizing = false;
         texto.fontSize = tamanho;
         texto.text = conteudo;
-        texto.enableWordWrapping = false;
+        texto.textWrappingMode = TextWrappingModes.NoWrap;
         texto.raycastTarget = false;
         return texto;
     }
@@ -627,7 +627,7 @@ public static class CriadorDoMenuDePausa
             novo.fontSize = camada.fontSize;
             novo.text = conteudo;
             novo.alignment = TextAlignmentOptions.Center;
-            novo.enableWordWrapping = false;
+            novo.textWrappingMode = TextWrappingModes.NoWrap;
             novo.raycastTarget = false;
 
             // Mesma posição e tamanho da camada original, em relação ao título
