@@ -42,8 +42,10 @@ public class GerenciadorDeDialogo : MonoBehaviour
     private bool aguardandoInput = false;
     private bool dialogoAtivo = false;
     private int ultimoFrameFechado = -1;
-    private Vector3 posicaoInicialIcone;
+    private RectTransform iconeRect;
+    private Vector2 posicaoInicialIcone;
     private bool posicaoIconeSalva = false;
+    private CanvasGroup grupoDoPainel;
 
     // Identifica cada diálogo iniciado. Quem agenda um "esconder depois" guarda o id
     // e só esconde se o diálogo atual ainda for o dele.
@@ -60,6 +62,8 @@ public class GerenciadorDeDialogo : MonoBehaviour
     {
         if (Instancia == null) Instancia = this;
 
+        if (painelBalao != null) grupoDoPainel = painelBalao.GetComponent<CanvasGroup>();
+
         SalvarPosicaoInicialIcone();
         ValidarPainel();
     }
@@ -75,9 +79,23 @@ public class GerenciadorDeDialogo : MonoBehaviour
         // não pode esconder o balão aqui, senão apaga a fala que acabou de iniciar.
         if (dialogoAtivo) return;
 
-        if (painelBalao != null) painelBalao.SetActive(false);
+        DefinirPainelVisivel(false);
         if (componenteDeTexto != null) componenteDeTexto.text = "";
         DefinirIconeVisivel(false);
+    }
+
+    /// <summary>
+    /// Liga/desliga o painel. O Hud_Dialogo vem com CanvasGroup em alpha 0 (o menu controla o fade),
+    /// então ao mostrar é preciso garantir alpha 1, senão o painel fica ativo porém invisível.
+    /// </summary>
+    private void DefinirPainelVisivel(bool visivel)
+    {
+        if (painelBalao == null) return;
+
+        if (visivel && grupoDoPainel != null)
+            grupoDoPainel.alpha = 1f;
+
+        painelBalao.SetActive(visivel);
     }
 
     private void Log(string mensagem)
@@ -140,7 +158,9 @@ public class GerenciadorDeDialogo : MonoBehaviour
     {
         if (iconeContinuar != null && !posicaoIconeSalva)
         {
-            posicaoInicialIcone = iconeContinuar.transform.localPosition;
+            // anchoredPosition é confiável mesmo com o painel inativo (localPosition de UI só é calculado após o layout)
+            iconeRect = iconeContinuar.GetComponent<RectTransform>();
+            if (iconeRect != null) posicaoInicialIcone = iconeRect.anchoredPosition;
             posicaoIconeSalva = true;
         }
     }
@@ -150,17 +170,17 @@ public class GerenciadorDeDialogo : MonoBehaviour
         if (iconeContinuar == null) return;
 
         SalvarPosicaoInicialIcone();
-        iconeContinuar.transform.localPosition = posicaoInicialIcone;
+        if (iconeRect != null) iconeRect.anchoredPosition = posicaoInicialIcone;
         iconeContinuar.SetActive(visivel);
     }
 
     void Update()
     {
         // 1. Animação matemática de flutuação do ícone do triângulo enquanto estiver visível
-        if (iconeContinuar != null && iconeContinuar.activeSelf)
+        if (iconeRect != null && iconeContinuar.activeSelf)
         {
             float deslocamentoY = Mathf.Sin(Time.time * velocidadeFlutuacao) * amplitudeFlutuacao;
-            iconeContinuar.transform.localPosition = posicaoInicialIcone + new Vector3(0f, deslocamentoY, 0f);
+            iconeRect.anchoredPosition = posicaoInicialIcone + new Vector2(0f, deslocamentoY);
         }
 
         // 2. Avanço por Input quando a frase atual terminou de ser digitada
@@ -368,7 +388,7 @@ public class GerenciadorDeDialogo : MonoBehaviour
         if (usarDelayInicial)
         {
             // 1. Garante que a caixa preta está invisível enquanto a câmera viaja
-            if (painelBalao != null) painelBalao.SetActive(false);
+            DefinirPainelVisivel(false);
             if (componenteDeTexto != null) componenteDeTexto.text = "";
 
             // 2. Espera o tempo configurado (ex: o tempo da transição do Cinemachine)
@@ -377,7 +397,7 @@ public class GerenciadorDeDialogo : MonoBehaviour
         }
 
         // 3. Ativa a caixa preta e limpa o texto anterior
-        if (painelBalao != null) painelBalao.SetActive(true);
+        DefinirPainelVisivel(true);
         if (componenteDeTexto != null) componenteDeTexto.text = "";
 
         Log($"Painel ligado. painelAtivoNaHierarquia={(painelBalao != null && painelBalao.activeInHierarchy)}");
@@ -385,12 +405,21 @@ public class GerenciadorDeDialogo : MonoBehaviour
         // 4. Efeito de digitação letra a letra (máquina de escrever)
         if (componenteDeTexto != null)
         {
-            foreach (char letra in mensagem)
+            // Define o texto inteiro e revela caractere por caractere: o texto não "pula" de linha
+            // no meio da digitação (importante com alinhamento justificado) e tags <b>, <color> funcionam.
+            componenteDeTexto.text = mensagem;
+            componenteDeTexto.maxVisibleCharacters = 0;
+            componenteDeTexto.ForceMeshUpdate();
+            int totalCaracteres = componenteDeTexto.textInfo.characterCount;
+
+            for (int i = 1; i <= totalCaracteres; i++)
             {
-                componenteDeTexto.text += letra;
+                componenteDeTexto.maxVisibleCharacters = i;
                 float espera = JogadorEstaSegurandoAcelerar() ? delayAoAcelerar : delayEntreLetras;
                 yield return new WaitForSeconds(espera);
             }
+
+            componenteDeTexto.maxVisibleCharacters = int.MaxValue;
         }
 
         // Aguarda o jogador SOLTAR o E antes de liberar o avanço, caso estivesse segurando para acelerar
@@ -435,7 +464,7 @@ public class GerenciadorDeDialogo : MonoBehaviour
         filaDeFalas.Clear();
 
         DefinirIconeVisivel(false);
-        if (painelBalao != null) painelBalao.SetActive(false);
+        DefinirPainelVisivel(false);
         if (componenteDeTexto != null) componenteDeTexto.text = "";
 
         aoFecharDialogo?.Invoke();

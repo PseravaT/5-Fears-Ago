@@ -15,33 +15,39 @@ public class PuzzleIngredientes : MonoBehaviour
         Ingrediente2,
         Ingrediente3,
         Ingrediente4,
-        Ingrediente5,
-        Sair
+        Ingrediente5
     }
 
     [System.Serializable]
-    public class SlotOpcaoUI
+    public class PoteOpcao
     {
+        [Tooltip("Nome mostrado no texto do pote selecionado (opcional).")]
         public string nomeExibicao;
+        [Tooltip("Qual ingrediente este pote representa na sequência.")]
         public TipoOpcao tipo;
-        public Image fundoOuBorda;
-        public TextMeshProUGUI texto;
+        [Tooltip("Transform do pote na cena 3D (o marcador vai para a posição dele).")]
+        public Transform pote;
     }
 
     [Header("Painel Principal do Puzzle")]
     [SerializeField] private GameObject painelPuzzle;
     [SerializeField] private TextMeshProUGUI textoInstrucao;
 
-    [Header("Configuração da Grelha (6 Itens: 5 Ingredientes + 1 Sair)")]
-    [Tooltip("Ordem dos slots no grid visual: 2 colunas x 3 linhas ou 3 colunas x 2 linhas")]
-    [SerializeField] private int colunasGrelha = 2; // Exemplo: 2 colunas x 3 linhas
-    [SerializeField] private List<SlotOpcaoUI> slots = new List<SlotOpcaoUI>();
+    [Header("Potes ao redor do caldeirão")]
+    [Tooltip("Coloque na ordem em que o marcador deve passar (A/D percorre a lista em círculo).")]
+    [SerializeField] private List<PoteOpcao> potes = new List<PoteOpcao>();
 
-    [Header("Cores de Destaque")]
-    [SerializeField] private Color corTextoNormal = new Color(0.8f, 0.8f, 0.8f, 1f);
-    [SerializeField] private Color corTextoSelecionado = new Color(1f, 0.85f, 0.2f, 1f);
-    [SerializeField] private Color corFundoNormal = new Color(0.1f, 0.1f, 0.1f, 0.7f);
-    [SerializeField] private Color corFundoSelecionado = new Color(0.35f, 0.35f, 0.1f, 0.9f);
+    [Header("Marcador de seleção")]
+    [Tooltip("Objeto 3D que fica em cima do pote selecionado. Precisa estar numa layer que a câmera do puzzle renderiza.")]
+    [SerializeField] private Transform marcador;
+    [Tooltip("Deslocamento do marcador em relação ao centro do pote, em espaço de mundo.")]
+    [SerializeField] private Vector3 deslocamentoDoMarcador = new Vector3(0f, 0.3f, 0f);
+    [Tooltip("Texto opcional com o nome do pote selecionado. Pode ser TMP de UI (fica fixo na tela) ou TextMeshPro 3D (fica em cima do pote, virado para a câmera).")]
+    [SerializeField] private TMP_Text textoNomeDoPote;
+    [Tooltip("Só vale para o texto 3D: deslocamento em relação ao pote, em espaço de mundo.")]
+    [SerializeField] private Vector3 deslocamentoDoNome = new Vector3(0f, 0.5f, 0f);
+    [Tooltip("Objeto da câmera que mostra o puzzle (ex.: Camera Ponche). O texto 3D vira para ela. Se vazio, usa a Camera.main.")]
+    [SerializeField] private Transform cameraDoPuzzle;
 
     [Header("Persistência")]
     [SerializeField] private string idUnico = "caldeirao"; // único para cada puzzle
@@ -104,6 +110,7 @@ public class PuzzleIngredientes : MonoBehaviour
     private int frameAtivacao = -1;
     private int ultimoFrameFechado = -1;
     private bool puzzleConcluido = false;
+    private bool concluindo = false;
     private int ultimoSomAcertoIndice = -1;
     private Coroutine rotinaCorteAcerto;
     public bool JaConcluido => puzzleConcluido;
@@ -127,6 +134,12 @@ public class PuzzleIngredientes : MonoBehaviour
 
         if (painelPuzzle != null)
             painelPuzzle.SetActive(false);
+
+        if (marcador != null)
+            marcador.gameObject.SetActive(false);
+
+        if (textoNomeDoPote is TextMeshPro)
+            textoNomeDoPote.gameObject.SetActive(false);
     }
 
     /// <summary>
@@ -201,27 +214,15 @@ public class PuzzleIngredientes : MonoBehaviour
             painelPuzzle.SetActive(true);
 
         puzzleAtivo = true;
+        concluindo = false;
         frameAtivacao = Time.frameCount;
         passoAtualSequencia = 0;
         indiceSelecionado = 0;
 
-        AtualizarNomesNosSlots();
         AtualizarMensagemTopo(mensagemInicial);
         AtualizarSelecaoVisual();
 
         aoIniciarPuzzle?.Invoke();
-    }
-
-    private void AtualizarNomesNosSlots()
-    {
-        if (slots == null) return;
-        foreach (var s in slots)
-        {
-            if (s != null && s.texto != null && !string.IsNullOrEmpty(s.nomeExibicao))
-            {
-                s.texto.text = s.nomeExibicao;
-            }
-        }
     }
 
     void Update()
@@ -237,59 +238,28 @@ public class PuzzleIngredientes : MonoBehaviour
 
     private void ProcessarNavegacao()
     {
-        if (slots == null || slots.Count == 0) return;
+        if (potes == null || potes.Count == 0 || concluindo) return;
 
-        int total = slots.Count;
-        int linhas = Mathf.CeilToInt((float)total / Mathf.Max(1, colunasGrelha));
-        int colunaAtual = indiceSelecionado % colunasGrelha;
-        int linhaAtual = indiceSelecionado / colunasGrelha;
+        var teclado = Keyboard.current;
+        if (teclado == null) return;
 
-        bool moveu = false;
-        int novoIndice = indiceSelecionado;
+        int total = potes.Count;
+        int passo = 0;
 
-        // Cima / Baixo / Esquerda / Direita via Teclado (WASD / Setas)
-        if (Keyboard.current != null)
-        {
-            if (Keyboard.current.wKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)
-            {
-                linhaAtual = (linhaAtual - 1 + linhas) % linhas;
-                moveu = true;
-            }
-            else if (Keyboard.current.sKey.wasPressedThisFrame || Keyboard.current.downArrowKey.wasPressedThisFrame)
-            {
-                linhaAtual = (linhaAtual + 1) % linhas;
-                moveu = true;
-            }
-            else if (Keyboard.current.aKey.wasPressedThisFrame || Keyboard.current.leftArrowKey.wasPressedThisFrame)
-            {
-                colunaAtual = (colunaAtual - 1 + colunasGrelha) % colunasGrelha;
-                moveu = true;
-            }
-            else if (Keyboard.current.dKey.wasPressedThisFrame || Keyboard.current.rightArrowKey.wasPressedThisFrame)
-            {
-                colunaAtual = (colunaAtual + 1) % colunasGrelha;
-                moveu = true;
-            }
-        }
+        // A / seta esquerda = pote anterior | D / seta direita = próximo pote (em círculo)
+        if (teclado.aKey.wasPressedThisFrame || teclado.leftArrowKey.wasPressedThisFrame) passo = -1;
+        else if (teclado.dKey.wasPressedThisFrame || teclado.rightArrowKey.wasPressedThisFrame) passo = 1;
 
-        if (moveu)
-        {
-            novoIndice = (linhaAtual * colunasGrelha) + colunaAtual;
-            if (novoIndice >= total)
-                novoIndice = total - 1;
+        if (passo == 0) return;
 
-            if (novoIndice != indiceSelecionado)
-            {
-                indiceSelecionado = novoIndice;
-                TocarSom(somNavegacao);
-                AtualizarSelecaoVisual();
-            }
-        }
+        indiceSelecionado = (indiceSelecionado + passo + total) % total;
+        TocarSom(somNavegacao);
+        AtualizarSelecaoVisual();
     }
 
     private void ProcessarConfirmacaoECancelamento()
     {
-        if (Keyboard.current == null) return;
+        if (Keyboard.current == null || concluindo) return;
 
         // Tecla ESC: Cancelar e sair a qualquer momento
         if (Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -307,16 +277,9 @@ public class PuzzleIngredientes : MonoBehaviour
 
     private void ConfirmarOpcaoSelecionada()
     {
-        if (indiceSelecionado < 0 || indiceSelecionado >= slots.Count) return;
+        if (indiceSelecionado < 0 || indiceSelecionado >= potes.Count) return;
 
-        SlotOpcaoUI slot = slots[indiceSelecionado];
-
-        // Opção "Sair"
-        if (slot.tipo == TipoOpcao.Sair)
-        {
-            FecharPuzzle(cancelado: true);
-            return;
-        }
+        PoteOpcao slot = potes[indiceSelecionado];
 
         // Verifica acerto ou erro com base na sequência esperada
         if (passoAtualSequencia < sequenciaCorreta.Length && slot.tipo == sequenciaCorreta[passoAtualSequencia])
@@ -327,6 +290,7 @@ public class PuzzleIngredientes : MonoBehaviour
             if (passoAtualSequencia >= sequenciaCorreta.Length)
             {
                 // Concluiu todos os ingredientes!
+                concluindo = true;
                 TocarSom(somConclusao);
                 AtualizarMensagemTopo(mensagemConclusao);
                 StartCoroutine(RotinaConclusao());
@@ -386,6 +350,12 @@ public class PuzzleIngredientes : MonoBehaviour
         if (painelPuzzle != null)
             painelPuzzle.SetActive(false);
 
+        if (marcador != null)
+            marcador.gameObject.SetActive(false);
+
+        if (textoNomeDoPote is TextMeshPro)
+            textoNomeDoPote.gameObject.SetActive(false);
+
         // Se este objeto também tiver ControleCameraInteracao, sai da visão da câmera ao fechar/concluir o puzzle
         if (TryGetComponent<ControleCameraInteracao>(out var cameraInteracao))
         {
@@ -406,21 +376,41 @@ public class PuzzleIngredientes : MonoBehaviour
 
     private void AtualizarSelecaoVisual()
     {
-        for (int i = 0; i < slots.Count; i++)
+        if (potes == null || potes.Count == 0) return;
+        if (indiceSelecionado < 0 || indiceSelecionado >= potes.Count) return;
+
+        PoteOpcao atual = potes[indiceSelecionado];
+
+        if (marcador != null && atual.pote != null)
         {
-            bool estaSelecionado = (i == indiceSelecionado);
-            SlotOpcaoUI s = slots[i];
+            if (!marcador.gameObject.activeSelf) marcador.gameObject.SetActive(true);
+            marcador.position = atual.pote.position + deslocamentoDoMarcador;
+        }
 
-            if (s.texto != null)
-            {
-                s.texto.color = estaSelecionado ? corTextoSelecionado : corTextoNormal;
-            }
+        if (textoNomeDoPote != null)
+        {
+            textoNomeDoPote.text = atual.nomeExibicao;
 
-            if (s.fundoOuBorda != null)
+            // Texto 3D: liga e coloca em cima do pote selecionado
+            if (textoNomeDoPote is TextMeshPro && atual.pote != null)
             {
-                s.fundoOuBorda.color = estaSelecionado ? corFundoSelecionado : corFundoNormal;
+                if (!textoNomeDoPote.gameObject.activeSelf) textoNomeDoPote.gameObject.SetActive(true);
+                textoNomeDoPote.transform.position = atual.pote.position + deslocamentoDoNome;
             }
         }
+    }
+
+    // Texto 3D sempre de frente para a câmera (acompanha a câmera mesmo durante transições)
+    void LateUpdate()
+    {
+        if (!puzzleAtivo || !(textoNomeDoPote is TextMeshPro)) return;
+
+        Transform c = cameraDoPuzzle != null
+            ? cameraDoPuzzle
+            : (Camera.main != null ? Camera.main.transform : null);
+        if (c == null) return;
+
+        textoNomeDoPote.transform.rotation = c.rotation;
     }
 
     private void TocarSom(AudioClip clip)
