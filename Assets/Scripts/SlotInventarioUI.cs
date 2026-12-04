@@ -9,7 +9,15 @@ public class SlotInventarioUI : MonoBehaviour
     [SerializeField] private Image icone;
     [SerializeField] private TMPro.TextMeshProUGUI textoNome;
 
+    [SerializeField] private GameObject molduraDeSelecao;
+
     public Button Botao => botao;
+
+    public void DefinirSelecionado(bool selecionado)
+    {
+        if (molduraDeSelecao != null)
+            molduraDeSelecao.SetActive(selecionado);
+    }
 
     public void Configurar(ItemData item, Action<ItemData> aoClicar)
     {

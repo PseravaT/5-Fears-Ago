@@ -19,6 +19,9 @@ public class MenuDePausa : MonoBehaviour
     /// <summary>True enquanto o jogo está pausado. Outros scripts (câmera, personagem) podem checar isto.</summary>
     public static bool Pausado { get; private set; }
 
+    private static int frameDeFechamento = -1;
+    public static bool BloqueiaInteracao => Pausado || Time.frameCount == frameDeFechamento;
+
     /// <summary>Outros scripts podem ligar isto para impedir a pausa (ex.: durante uma cutscene ou um puzzle que usa Esc).</summary>
     public static bool Bloqueado;
 
@@ -55,12 +58,143 @@ public class MenuDePausa : MonoBehaviour
     private CursorLockMode travaAntes;
 
     private Coroutine rotinaAviso;
+    private bool emOpcoes;
+    private Button botaoOpcoes;
+    private Selectable[] acoesPausa;
+    private Selectable[] controlesOpcoes;
+    private GameObject[] linhasOpcoes;
+    private TMP_Text[] titulos;
+    private TMP_Text rotuloOpcoes;
+    private TMP_Text valorFiltros;
+
+    private void AlternarFiltros()
+    {
+        DamageSystem.DefinirFiltrosVisuais(!DamageSystem.FiltrosVisuaisAtivos);
+        AtualizarValorFiltros();
+    }
+
+    private void AoNavegarNoFiltro(BaseEventData evento)
+    {
+        if (!(evento is AxisEventData eixo)) return;
+        if (eixo.moveDir != MoveDirection.Left && eixo.moveDir != MoveDirection.Right) return;
+
+        AlternarFiltros();
+        eixo.Use();
+    }
+
+    private void AtualizarValorFiltros()
+    {
+        valorFiltros.text = DamageSystem.FiltrosVisuaisAtivos ? "Ligado" : "Desligado";
+    }
+
+    private void PrepararOpcoes()
+    {
+        if (!botaoContinuar || !painel) return;
+        Transform lista = botaoContinuar.transform.parent;
+        var seletores = lista.GetComponentsInChildren<SeletorDeOpcao>(true);
+        var volume = lista.GetComponentInChildren<Slider>(true);
+        if (seletores.Length != 2 || !volume) return;
+
+        botaoOpcoes = Instantiate(botaoContinuar, lista);
+        botaoOpcoes.name = "Item_Opcoes";
+        botaoOpcoes.onClick = new Button.ButtonClickedEvent();
+        botaoOpcoes.onClick.AddListener(() => MostrarPagina(!emOpcoes));
+        rotuloOpcoes = botaoOpcoes.GetComponentInChildren<TMP_Text>(true);
+        titulos = System.Array.FindAll(painel.GetComponentsInChildren<TMP_Text>(true),
+            t => string.Equals(t.text, "PAUSA", System.StringComparison.OrdinalIgnoreCase));
+        acoesPausa = new Selectable[] { botaoContinuar, botaoOpcoes, botaoSalvar, botaoReiniciar, botaoMenu, botaoSair };
+        Button botaoFiltros = Instantiate(botaoContinuar, lista);
+        botaoFiltros.name = "Item_FiltrosDeDano";
+        botaoFiltros.onClick = new Button.ButtonClickedEvent();
+        botaoFiltros.onClick.AddListener(AlternarFiltros);
+        var movimento = new EventTrigger.Entry { eventID = EventTriggerType.Move };
+        movimento.callback.AddListener(AoNavegarNoFiltro);
+        botaoFiltros.gameObject.AddComponent<EventTrigger>().triggers.Add(movimento);
+        TMP_Text rotuloFiltros = botaoFiltros.GetComponentInChildren<TMP_Text>(true);
+        rotuloFiltros.text = "Filtro de dano";
+        rotuloFiltros.characterSpacing = 0f;
+        rotuloFiltros.margin = new Vector4(0f, 0f, 24f, 0f);
+        rotuloFiltros.enableAutoSizing = true;
+        rotuloFiltros.fontSizeMin = 24f;
+        rotuloFiltros.fontSizeMax = rotuloOpcoes.fontSize;
+        valorFiltros = Instantiate(rotuloFiltros, rotuloFiltros.transform.parent);
+        valorFiltros.name = "EstadoDosFiltros";
+        RectTransform colunaValor = (RectTransform)seletores[0].transform;
+        RectTransform estado = valorFiltros.rectTransform;
+        estado.anchorMin = colunaValor.anchorMin;
+        estado.anchorMax = colunaValor.anchorMax;
+        estado.pivot = colunaValor.pivot;
+        estado.sizeDelta = colunaValor.sizeDelta;
+        estado.anchoredPosition = colunaValor.anchoredPosition;
+        TMP_Text valorTela = seletores[1].TextoValor;
+        if (valorTela != null)
+        {
+            valorFiltros.color = valorTela.color;
+            valorFiltros.colorGradient = valorTela.colorGradient;
+            valorFiltros.colorGradientPreset = valorTela.colorGradientPreset;
+            valorFiltros.enableVertexGradient = valorTela.enableVertexGradient;
+        }
+        valorFiltros.margin = Vector4.zero;
+        valorFiltros.alignment = TextAlignmentOptions.Center;
+        valorFiltros.fontSizeMax = 45f;
+        valorFiltros.raycastTarget = false;
+
+        controlesOpcoes = new Selectable[] { seletores[0], seletores[1], volume, botaoFiltros, botaoOpcoes };
+        linhasOpcoes = new GameObject[controlesOpcoes.Length - 1];
+        for (int i = 0; i < linhasOpcoes.Length; i++)
+        {
+            Transform linha = controlesOpcoes[i].transform;
+            while (linha.parent != lista) linha = linha.parent;
+            linhasOpcoes[i] = linha.gameObject;
+        }
+        MostrarPagina(false);
+    }
+
+    private void MostrarPagina(bool opcoes)
+    {
+        if (!botaoOpcoes) return;
+        emOpcoes = opcoes;
+        if (opcoes) AtualizarValorFiltros();
+        foreach (var acao in acoesPausa)
+            if (acao && acao != botaoOpcoes) acao.gameObject.SetActive(!opcoes);
+        foreach (var linha in linhasOpcoes) linha.SetActive(opcoes);
+        foreach (var titulo in titulos) titulo.text = opcoes ? "OP\u00c7\u00d5ES" : "PAUSA";
+        if (rotuloOpcoes) rotuloOpcoes.text = opcoes ? "Voltar" : "Op\u00e7\u00f5es";
+        if (textoStatus) textoStatus.gameObject.SetActive(!opcoes);
+
+        if (opcoes) botaoOpcoes.transform.SetAsLastSibling();
+        else botaoOpcoes.transform.SetSiblingIndex(botaoContinuar.transform.GetSiblingIndex() + 1);
+
+        Selectable anterior = null;
+        foreach (var atual in opcoes ? controlesOpcoes : acoesPausa)
+        {
+            if (!atual) continue;
+            var nav = atual.navigation;
+            nav.mode = Navigation.Mode.Explicit;
+            nav.selectOnUp = anterior;
+            nav.selectOnDown = null;
+            atual.navigation = nav;
+            if (anterior)
+            {
+                var volta = anterior.navigation;
+                volta.selectOnDown = atual;
+                anterior.navigation = volta;
+            }
+            anterior = atual;
+        }
+        if (painel.activeInHierarchy)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)botaoOpcoes.transform.parent);
+            (opcoes ? controlesOpcoes[0] : botaoOpcoes).Select();
+        }
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Resetar()
     {
         Pausado = false;
         Bloqueado = false;
+        frameDeFechamento = -1;
     }
 
     void Awake()
@@ -70,6 +204,7 @@ public class MenuDePausa : MonoBehaviour
         if (painel != null) painel.SetActive(false);
         if (textoStatus != null) textoStatus.text = "";
 
+        PrepararOpcoes();
         if (botaoContinuar) botaoContinuar.onClick.AddListener(Retomar);
         if (botaoSalvar) botaoSalvar.onClick.AddListener(Salvar);
         if (botaoReiniciar) botaoReiniciar.onClick.AddListener(Reiniciar);
@@ -86,7 +221,8 @@ public class MenuDePausa : MonoBehaviour
         bool start = Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
         if (!esc && !start) return;
 
-        if (Pausado) Retomar();
+        if (Pausado && emOpcoes) MostrarPagina(false);
+        else if (Pausado) Retomar();
         else Pausar();
     }
 
@@ -147,6 +283,7 @@ public class MenuDePausa : MonoBehaviour
             Cursor.lockState = CursorLockMode.None;
         }
 
+        if (emOpcoes) MostrarPagina(false);
         if (painel != null) painel.SetActive(true);
         if (textoStatus != null) textoStatus.text = "";
         SelecionarPrimeiro();
@@ -165,6 +302,7 @@ public class MenuDePausa : MonoBehaviour
     /// <summary>Volta tempo, áudio, cursor e esconde o painel. Usado ao continuar e antes de trocar de cena.</summary>
     private void RestaurarEstado()
     {
+        frameDeFechamento = Time.frameCount;
         Pausado = false;
         Time.timeScale = escalaAntes;
         AudioListener.pause = false;

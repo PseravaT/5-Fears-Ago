@@ -492,6 +492,9 @@ public class GerenciadorDeInventario : MonoBehaviour
     private void FocarSlotDoItem(ItemData item)
     {
         int indice = itensAtuais.IndexOf(item);
+        for (int i = 0; i < slotsAtuais.Count; i++)
+            slotsAtuais[i].DefinirSelecionado(i == indice);
+
         if (indice < 0 || indice >= slotsAtuais.Count) return;
 
         SlotInventarioUI slot = slotsAtuais[indice];

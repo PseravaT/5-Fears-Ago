@@ -387,10 +387,16 @@ Shader "Custom/CRTFilterURP"
                     col = lerp(col, _BrushColor.rgb, bm * _BrushColor.a);
                 }
 
-                float2 vein = veins(uv, veinLevel);   // x = nucleo, y = contorno
-                float outlineOn = step(0.001, _VeinOutline);
-                col = lerp(col, _VeinOutlineColor.rgb, vein.y * outlineOn);              // contorno por baixo
-                col = lerp(col, _VeinColor.rgb * (0.85 + 0.5 * beat), vein.x);           // veia por cima
+                // Desvanece tambem o contorno quando o alcance cai abaixo de um pixel.
+                float reachPixels = _VeinReach * veinLevel * _ScreenParams.y;
+                if (reachPixels > 0.25)
+                {
+                    float visibility = smoothstep(0.25, 2.0, reachPixels);
+                    float2 vein = veins(uv, veinLevel) * visibility;
+                    float outlineOn = step(0.001, _VeinOutline);
+                    col = lerp(col, _VeinOutlineColor.rgb, vein.y * outlineOn);
+                    col = lerp(col, _VeinColor.rgb * (0.85 + 0.5 * beat), vein.x);
+                }
 
                 // Flash de impacto
                 col += float3(0.5, 0.0, 0.0) * _HitFlash;

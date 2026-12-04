@@ -68,6 +68,19 @@ public class DamageStage
 
 public class DamageSystem : MonoBehaviour
 {
+    private const string ChaveFiltrosDeDano = "opcao_filtros_de_dano";
+    public static bool FiltrosVisuaisAtivos { get; private set; } = true;
+
+    public static void DefinirFiltrosVisuais(bool ativos)
+    {
+        if (Instancia != null) Instancia.fimFiltroPorAcerto = 0f;
+        FiltrosVisuaisAtivos = ativos;
+        if (ativos && Instancia != null)
+            Instancia.RestaurarFiltroAtual();
+        PlayerPrefs.SetInt(ChaveFiltrosDeDano, ativos ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
     public static DamageSystem Instancia { get; private set; }
 
     [Header("Referencias")]
@@ -168,6 +181,7 @@ public class DamageSystem : MonoBehaviour
     float flash;
     float phase;
     float darkness;
+    float darknessVisual;
     Color currentColor;
 
     // valores atuais das veias (os que mudam suave e os que mudam de uma vez)
@@ -198,6 +212,13 @@ public class DamageSystem : MonoBehaviour
     // hits = dano real (logica do jogo, muda na hora)
     // shownHits = dano que os efeitos ja mostram (so muda depois do som de dano)
     int shownHits;
+    [SerializeField, Min(0f)]
+    [Tooltip("Segundos de efeito visual por acerto quando os filtros de dano estiverem desligados.")]
+    private float duracaoFiltroPorAcerto = 3f;
+
+    private float fimFiltroPorAcerto;
+    private int EstagioDosEfeitos => (FiltrosVisuaisAtivos || Time.time < fimFiltroPorAcerto) ? shownHits : 0;
+
     bool effectsPending;
     float effectsTimer;
 
@@ -290,6 +311,7 @@ public class DamageSystem : MonoBehaviour
         hits = Mathf.Max(hits - amount, 0);
         shownHits = hits;
         effectsPending = false;
+        fimFiltroPorAcerto = 0f;
         SistemaDeVida.SincronizarPeloDamageSystem(hits, maxHits);
     }
 
@@ -298,6 +320,7 @@ public class DamageSystem : MonoBehaviour
         hits = 0;
         shownHits = 0;
         effectsPending = false;
+        fimFiltroPorAcerto = 0f;
         SistemaDeVida.SincronizarPeloDamageSystem(hits, maxHits);
     }
 
@@ -367,6 +390,7 @@ public class DamageSystem : MonoBehaviour
         {
             hits = targetHits;
             shownHits = hits;
+            fimFiltroPorAcerto = 0f;
             effectsPending = false;
             SistemaDeVida.SincronizarPeloDamageSystem(hits, maxHits);
         }
@@ -378,6 +402,7 @@ public class DamageSystem : MonoBehaviour
         effectsPending = false;
         shownHits = hits;
         flash = 1f;
+        if (!FiltrosVisuaisAtivos) fimFiltroPorAcerto = Time.time + duracaoFiltroPorAcerto;
     }
 
     // Fase do pulso (0..1) lida direto da posicao do audio: o visual nunca se desencontra do som
@@ -438,6 +463,7 @@ public class DamageSystem : MonoBehaviour
         brushReachNow = 0f;
         heartVolume = 0f;
         shownHits = hits;
+        fimFiltroPorAcerto = 0f;
         effectsPending = false;
         musicActive = -1;
         musicCurrentClip = null;
@@ -524,13 +550,31 @@ public class DamageSystem : MonoBehaviour
 #endif
     }
 
-    void UpdateVeins()
+    private void RestaurarFiltroAtual()
     {
-        float k = 1f - Mathf.Exp(-3f * Time.deltaTime / Mathf.Max(0.01f, veinTransitionTime));
+        AtualizarListaMateriaisCRT();
+        currentLevel = maxHits > 0 ? (float)shownHits / maxHits : 0f;
+        levelVelocity = 0f;
+        currentColor = Color.clear;
+        if (shownHits > 0 && stageColors != null && stageColors.Length > 0)
+        {
+            currentColor = stageColors[StageIndex()];
+            currentColor.a = 1f;
+        }
+        darknessVisual = darkness;
+        SetCrtFloat(DamageLevelId, currentLevel);
+        SetCrtColor(DamageColorId, currentColor);
+        SetCrtFloat(DamageDarknessId, Mathf.SmoothStep(0f, 1f, darknessVisual));
+        UpdateVeins(imediato: true);
+    }
+
+    void UpdateVeins(bool imediato = false)
+    {
+        float k = imediato ? 1f : 1f - Mathf.Exp(-3f * Time.deltaTime / Mathf.Max(0.01f, veinTransitionTime));
         float targetReach = 0f;
         float targetBrushReach = 0f;
 
-        if (shownHits > 0 && stages != null && stages.Length > 0)
+        if (EstagioDosEfeitos > 0 && stages != null && stages.Length > 0)
         {
             DamageStage st = stages[Mathf.Clamp(shownHits - 1, 0, stages.Length - 1)];
             targetReach = st.reach;
@@ -612,7 +656,7 @@ public class DamageSystem : MonoBehaviour
         float k = 1f - Mathf.Exp(-3f * Time.deltaTime / Mathf.Max(0.01f, veinTransitionTime));
         float targetVolume = 0f;
 
-        if (shownHits > 0 && stages != null && stages.Length > 0)
+        if (EstagioDosEfeitos > 0 && stages != null && stages.Length > 0)
         {
             DamageStage st = stages[Mathf.Clamp(shownHits - 1, 0, stages.Length - 1)];
             float targetSpeed = clipBeatSeconds > 0f
@@ -660,7 +704,7 @@ public class DamageSystem : MonoBehaviour
         float targetVol = 0f;
         float targetDelay = 0f;
 
-        if (shownHits <= 0)
+        if (EstagioDosEfeitos <= 0)
         {
             targetClip = idleMusicClip;
             targetVol = idleMusicVolume;
@@ -741,13 +785,14 @@ public class DamageSystem : MonoBehaviour
 
         if (materiaisCRTAtivos.Count == 0 && crtMaterial == null) return;
 
-        float target = maxHits > 0 ? (float)shownHits / maxHits : 0f;
-        currentLevel = Mathf.SmoothDamp(currentLevel, target, ref levelVelocity, levelSmoothTime);
+        float target = maxHits > 0 ? (float)EstagioDosEfeitos / maxHits : 0f;
+        if (Time.deltaTime > 0f)
+            currentLevel = Mathf.SmoothDamp(currentLevel, target, ref levelVelocity, levelSmoothTime);
 
         flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime / Mathf.Max(0.01f, flashDuration));
 
         // Intervalo entre batimentos (segundos) do dano atual, com transicao suave
-        if (shownHits > 0 && stages != null && stages.Length > 0)
+        if (EstagioDosEfeitos > 0 && stages != null && stages.Length > 0)
         {
             float targetInterval = stages[Mathf.Clamp(shownHits - 1, 0, stages.Length - 1)].pulseInterval;
             if (currentLevel < 0.02f)
@@ -763,7 +808,7 @@ public class DamageSystem : MonoBehaviour
         // Cor do ambiente: troca suave entre estagios
         // alpha da cor = quanto do tom entra no shader (0 = visual padrao)
         Color targetColor;
-        if (shownHits <= 0 || stageColors == null || stageColors.Length == 0)
+        if (EstagioDosEfeitos <= 0 || stageColors == null || stageColors.Length == 0)
         {
             // sem dano: some o tom, mantendo o rgb pra desvanecer sem mudar de cor
             targetColor = new Color(currentColor.r, currentColor.g, currentColor.b, 0f);
@@ -781,7 +826,9 @@ public class DamageSystem : MonoBehaviour
         SetCrtColor(DamageColorId, currentColor);
 
         // Perdeu: escurece ate preto
-        darkness = Mathf.MoveTowards(darkness, ShownDead ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, blackoutTime));
+        float passoEscurecimento = Time.deltaTime / Mathf.Max(0.01f, blackoutTime);
+        darkness = Mathf.MoveTowards(darkness, ShownDead ? 1f : 0f, passoEscurecimento);
+        darknessVisual = Mathf.MoveTowards(darknessVisual, ShownDead && EstagioDosEfeitos > 0 ? 1f : 0f, passoEscurecimento);
 
         // Game over: so depois que a tela ficou totalmente preta (+ gameOverDelay segundos)
         if (!ShownDead)
@@ -804,7 +851,7 @@ public class DamageSystem : MonoBehaviour
         SetCrtFloat(DamageLevelId, currentLevel);
         SetCrtFloat(PulsePhaseId, phase);
         SetCrtFloat(HitFlashId, flash * flash); // curva quadratica: ataque forte, queda suave
-        SetCrtFloat(DamageDarknessId, Mathf.SmoothStep(0f, 1f, darkness));
+        SetCrtFloat(DamageDarknessId, Mathf.SmoothStep(0f, 1f, darknessVisual));
 
         UpdateVeins();
         UpdateAudio();
@@ -836,6 +883,7 @@ public class DamageSystem : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void LimparAntesDaCena()
     {
+        FiltrosVisuaisAtivos = PlayerPrefs.GetInt(ChaveFiltrosDeDano, 1) != 0;
         LimparTodosMateriaisCRT();
     }
 

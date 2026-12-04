@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem; // 1. Adicione o namespace do novo sistema
 using System.Collections.Generic;
 
+[DefaultExecutionOrder(100)]
 public class PlayerInteractor : MonoBehaviour
 {
     [Header("Configurações de Interação")]
@@ -33,7 +34,7 @@ public class PlayerInteractor : MonoBehaviour
 
         // NOVO: o inventário tem prioridade. Bloqueia enquanto está aberto e também no frame em que
         // fechou (o E que inspeciona o item do inventário não pode interagir com o objeto da cena).
-        if (GerenciadorDeInventario.BloqueiaInteracao)
+        if (MenuDePausa.BloqueiaInteracao || GerenciadorDeInventario.BloqueiaInteracao)
         {
             return;
         }

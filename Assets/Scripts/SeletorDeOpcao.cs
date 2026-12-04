@@ -13,6 +13,7 @@ using UnityEngine.UI;
 public class SeletorDeOpcao : Selectable, IPointerClickHandler, ISubmitHandler
 {
     [SerializeField] private TMP_Text textoValor;
+    public TMP_Text TextoValor => textoValor;
 
     private string[] opcoes = new string[0];
     private int indice;
