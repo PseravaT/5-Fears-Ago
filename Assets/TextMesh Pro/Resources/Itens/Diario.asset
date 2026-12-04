@@ -15,7 +15,7 @@ MonoBehaviour:
   id: 02
   nomeDoItem: Diario
   icone: {fileID: 21300000, guid: 60ff06d110eba624297a3aba39a3dacc, type: 3}
-  descricaoCurta: 
+  descricaoCurta: "Meu di\xE1rio, n\xE3o consigo lembrar o que tinha escrito.\n"
   modelo3D: {fileID: 2173939101591531462, guid: 0213dd1a6642ec244ae376617b526e1b, type: 3}
   rotacaoInicialGraus: {x: 180, y: 0, z: 180}
   posicaoInicialInspecao: {x: 0, y: 0, z: 0}

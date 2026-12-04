@@ -8962,7 +8962,8 @@ MonoBehaviour:
   teclaDestrancar: 19
   sairDaInspecaoAoDestrancar: 0
   causarDanoAoErrar: 1
-  mensagemAoSairAposDestrancar: "Pai deixou um rel\xF3gio com uma mensagem ..."
+  mensagemAoSairAposDestrancar: "Pai deixou um rel\xF3gio com uma mensagem e uma
+    chave ..."
   dialogoCofreVazio: "N\xE3o tem mais nada aqui dentro."
   itemQueEsvaziaOCofre: {fileID: 11400000, guid: 8eb54d996b4af744cb7c053d5b427f1c, type: 2}
 --- !u!114 &5334037119480373171

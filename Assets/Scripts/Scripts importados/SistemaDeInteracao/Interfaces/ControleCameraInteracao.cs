@@ -6,6 +6,8 @@ public class ControleCameraInteracao : MonoBehaviour
 {
     [Header("Câmera do Objeto")]
     [SerializeField] private GameObject cameraDesteObjeto;
+    [Tooltip("Se marcado, esconde os Renderers do jogador enquanto estiver nesta câmera para ele não tampar a visão.")]
+    [SerializeField] private bool ocultarJogadorNaVisao = true;
 
     [Header("O que acontece ao ENTRAR?")]
     public UnityEvent aoEntrarNaVisao;
@@ -27,6 +29,7 @@ public class ControleCameraInteracao : MonoBehaviour
     }
 
     private bool estaInteragindo = false;
+    private readonly System.Collections.Generic.List<Renderer> renderersOcultadosDoJogador = new System.Collections.Generic.List<Renderer>();
 
     public void EntrarNaVisao()
     {
@@ -37,6 +40,9 @@ public class ControleCameraInteracao : MonoBehaviour
 
         estaInteragindo = true;
         visoesAtivas++;
+
+        if (ocultarJogadorNaVisao)
+            OcultarJogador();
 
         if (cameraDesteObjeto != null)
             cameraDesteObjeto.SetActive(true);
@@ -99,7 +105,9 @@ public class ControleCameraInteracao : MonoBehaviour
 
         if (cameraDesteObjeto != null)
             cameraDesteObjeto.SetActive(false);
-        
+
+        RestaurarJogador();
+
         // Dispara tudo que você configurar no Inspector para religar
         aoSairDaVisao?.Invoke();
     }
@@ -112,9 +120,38 @@ public class ControleCameraInteracao : MonoBehaviour
             if (visoesAtivas > 0) visoesAtivas--;
         }
 
+        RestaurarJogador();
+
         if (GerenciadorDeDialogo.Instancia != null)
         {
             GerenciadorDeDialogo.Instancia.aoFecharDialogo.RemoveListener(SairDaVisao);
         }
+    }
+
+    private void OcultarJogador()
+    {
+        renderersOcultadosDoJogador.Clear();
+
+        walking jogador = FindAnyObjectByType<walking>();
+        if (jogador == null) return;
+
+        foreach (Renderer r in jogador.GetComponentsInChildren<Renderer>(false))
+        {
+            if (r != null && r.enabled)
+            {
+                r.enabled = false;
+                renderersOcultadosDoJogador.Add(r);
+            }
+        }
+    }
+
+    private void RestaurarJogador()
+    {
+        for (int i = 0; i < renderersOcultadosDoJogador.Count; i++)
+        {
+            if (renderersOcultadosDoJogador[i] != null)
+                renderersOcultadosDoJogador[i].enabled = true;
+        }
+        renderersOcultadosDoJogador.Clear();
     }
 }

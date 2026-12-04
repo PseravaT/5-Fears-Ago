@@ -3755,8 +3755,8 @@ MonoBehaviour:
   fotoVerde: {fileID: 0}
   fotoLaranja: {fileID: 0}
   fotoVermelha: {fileID: 0}
-  meshRendererDoQuadro: {fileID: 0}
-  indiceDoMaterialNoMesh: 2
+  meshRendererDoQuadro: {fileID: 558759774}
+  indiceDoMaterialNoMesh: 0
   materialVerde: {fileID: 2100000, guid: cef2936f21c5c954798144ae13d9929d, type: 2}
   materialLaranja: {fileID: 2100000, guid: 106cce45d874a5b4e8ab4d8673160735, type: 2}
   materialVermelho: {fileID: 2100000, guid: cc703e41a95684240a43022285b10f43, type: 2}
@@ -8674,7 +8674,7 @@ MonoBehaviour:
   indiceDoMaterialNoMesh: 1
   materialVerde: {fileID: 2100000, guid: df70670322111694aaabc4c9c09f9574, type: 2}
   materialLaranja: {fileID: 2100000, guid: 8848c4466ab095b4ebdadc8578960a6b, type: 2}
-  materialVermelho: {fileID: 2100000, guid: bdd4d8ebe47ee6d4284e05e46620139a, type: 2}
+  materialVermelho: {fileID: 2100000, guid: 273b3f2847929fc4c96dc24fbb263b7c, type: 2}
 --- !u!1 &1049418816
 GameObject:
   m_ObjectHideFlags: 0
@@ -9270,7 +9270,7 @@ Transform:
   m_GameObject: {fileID: 1118688275}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.308, y: 2.64, z: 0.809}
+  m_LocalPosition: {x: -1.308, y: 2.991, z: 0.809}
   m_LocalScale: {x: 0.23008831, y: 0.3652701, z: 0.12578614}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13452,7 +13452,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 3014421919180935004}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 773ab1ecc62e74743a7c220afc597cd4, type: 3}
   m_Name: 
@@ -16378,7 +16378,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4297711333228524902, guid: bd4ddf25f9239af469617eb3cf792c85, type: 3}
       propertyPath: enableDebugKeys
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4297711333228524902, guid: bd4ddf25f9239af469617eb3cf792c85, type: 3}
       propertyPath: stages.Array.data[0].musicClip

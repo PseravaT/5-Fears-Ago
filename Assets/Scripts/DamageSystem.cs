@@ -825,12 +825,52 @@ public class DamageSystem : MonoBehaviour
             heartbeatSource.volume = 0f;
         }
 
-        SetCrtFloat(DamageLevelId, 0f);
-        SetCrtFloat(PulsePhaseId, 0f);
-        SetCrtFloat(HitFlashId, 0f);
-        SetCrtColor(DamageColorId, Color.clear);
-        SetCrtFloat(DamageDarknessId, 0f);
-        SetCrtFloat(VeinReachId, 0f);
-        SetCrtFloat(BrushReachId, 0f);
+        LimparTodosMateriaisCRT();
+    }
+
+    void OnApplicationQuit()
+    {
+        LimparTodosMateriaisCRT();
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void LimparAntesDaCena()
+    {
+        LimparTodosMateriaisCRT();
+    }
+
+#if UNITY_EDITOR
+    [UnityEditor.InitializeOnLoadMethod]
+    private static void RegistrarLimpezaAoSairDoPlay()
+    {
+        UnityEditor.EditorApplication.playModeStateChanged -= AoMudarModoPlay;
+        UnityEditor.EditorApplication.playModeStateChanged += AoMudarModoPlay;
+    }
+
+    private static void AoMudarModoPlay(UnityEditor.PlayModeStateChange state)
+    {
+        if (state == UnityEditor.PlayModeStateChange.EnteredEditMode)
+        {
+            LimparTodosMateriaisCRT();
+        }
+    }
+#endif
+
+    /// <summary>Zera todas as propriedades de dano em qualquer Material Custom/CRTFilterURP carregado.</summary>
+    public static void LimparTodosMateriaisCRT()
+    {
+        foreach (var mat in Resources.FindObjectsOfTypeAll<Material>())
+        {
+            if (mat == null || mat.shader == null || mat.shader.name != "Custom/CRTFilterURP") continue;
+
+            mat.SetFloat(DamageLevelId, 0f);
+            mat.SetFloat(PulsePhaseId, 0f);
+            mat.SetFloat(HitFlashId, 0f);
+            mat.SetColor(DamageColorId, Color.clear);
+            mat.SetFloat(DamageDarknessId, 0f);
+            mat.SetFloat(VeinReachId, 0f);
+            mat.SetFloat(VeinOutlineId, 0f);
+            mat.SetFloat(BrushReachId, 0f);
+        }
     }
 }
