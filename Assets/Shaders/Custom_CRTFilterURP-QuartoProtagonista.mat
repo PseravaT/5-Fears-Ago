@@ -31,7 +31,7 @@ Material:
     - _BrushRough: 0.6
     - _BrushThickness: 0.22
     - _Contrast: 1.2
-    - _Curvature: 0.15
+    - _Curvature: 0.039
     - _DamageDarkness: 0
     - _DamageLevel: 0
     - _DamageTint: 0.75
